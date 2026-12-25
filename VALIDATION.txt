@@ -1,0 +1,2 @@
+Inline JavaScript syntax check: PASSED with Node.js --check.
+Original single-file HTML retained; only Android/mobile metadata and safe-area CSS added.
