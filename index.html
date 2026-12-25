@@ -1,0 +1,3021 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#030712" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="Groot Nexa" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Groot Nexa — Neural Command Center</title>
+  <link rel="icon" type="image/webp" href="./logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030712;
+      --bg-mesh: radial-gradient(circle at 10% 10%, rgba(245, 158, 11, 0.16) 0%, transparent 40%),
+                 radial-gradient(circle at 90% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 42%),
+                 linear-gradient(180deg, #030712 0%, #081024 100%);
+      --surface: rgba(11, 19, 41, 0.88);
+      --surface-solid: #0B1329;
+      --surface-2: rgba(17, 31, 63, 0.78);
+      --input-bg: rgba(3, 7, 18, 0.92);
+      --border: rgba(251, 191, 36, 0.34);
+      --border-soft: rgba(255, 255, 255, 0.11);
+      --gold: #F59E0B;
+      --gold-light: #FDE68A;
+      --gold-text: #FDE68A;
+      --cyan: #38BDF8;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --success: #10B981;
+      --danger: #EF4444;
+      --warm: #F97316;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      --glow: 0 0 32px rgba(245, 158, 11, 0.25);
+    }
+
+    [data-theme="light"] {
+      --bg: #E2E8F0;
+      --bg-mesh: radial-gradient(circle at 10% 10%, rgba(245, 158, 11, 0.14) 0%, transparent 40%),
+                 linear-gradient(180deg, #F8FAFC 0%, #CBD5E1 100%);
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-solid: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --input-bg: #FFFFFF;
+      --border: rgba(217, 119, 6, 0.38);
+      --border-soft: #94A3B8;
+      --gold: #D97706;
+      --gold-light: #F59E0B;
+      --gold-text: #0B1F4D;
+      --cyan: #0284C7;
+      --text: #0F172A;
+      --muted: #475569;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --glow: 0 8px 24px rgba(217, 119, 6, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .login-gate {
+      position: fixed; inset: 0; z-index: 300;
+      background: radial-gradient(circle at top right, #163682 0%, #030712 70%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-gate.hidden { display: none; }
+    .login-card {
+      width: 100%; max-width: 380px; background: #FFFFFF; color: #0F172A;
+      border-radius: 24px; padding: 26px 22px; box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+      border-top: 4px solid #F59E0B;
+      animation: popRise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popRise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .login-logo-wrap {
+      width: 132px; height: 70px; margin: 0 auto 12px;
+      background: #071538; border-radius: 16px; padding: 8px 12px;
+      border: 1.5px solid #FBBF24; display: flex; align-items: center; justify-content: center;
+    }
+    .login-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .eye-btn { position: absolute; right: 10px; background: transparent; border: none; cursor: pointer; font-size: 16px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border-bottom: 1.5px solid var(--border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow);
+      width: 100%;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .brand-logo-pill {
+      height: 40px; padding: 3px 9px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, #071538, #0B1F4D);
+      border: 1.5px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .brand-logo-pill:hover { transform: scale(1.04); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45); }
+    .brand-logo-pill img { height: 100%; width: auto; object-fit: contain; }
+    .brand-text { min-width: 0; flex: 1; }
+    .brand-title {
+      font-size: 15.5px; font-weight: 800; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .brand-sub {
+      font-size: 10px; color: var(--gold-text); font-weight: 800;
+      letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+      box-shadow: 0 0 10px var(--success); flex-shrink: 0;
+      animation: pingDot 1.8s infinite;
+    }
+    @keyframes pingDot {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; position: relative; }
+
+    .menu-dropdown {
+      display: none; position: absolute; top: 48px; right: 0; width: 235px;
+      background: var(--surface-solid); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 8px; box-shadow: 0 20px 45px rgba(0,0,0,0.5);
+      z-index: 95; flex-direction: column; gap: 5px;
+    }
+    .menu-dropdown.open { display: flex; animation: fadeInMenu 0.2s ease; }
+    @keyframes fadeInMenu { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .menu-item {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 10px 12px; border-radius: 11px; text-align: left;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .menu-item:hover { background: var(--surface-2); color: var(--gold); transform: translateX(3px); }
+    .menu-item.danger { color: var(--danger); }
+
+    .btn {
+      position: relative; overflow: hidden;
+      border: none; border-radius: 12px; padding: 10px 15px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      white-space: nowrap;
+    }
+    .btn::after {
+      content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: skewX(-20deg); transition: left 0.55s ease;
+    }
+    .btn:hover::after { left: 140%; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25); }
+    .btn:active { transform: scale(0.95) !important; }
+    .btn-gold { background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #050B1A; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38); }
+    .btn-wa { background: linear-gradient(135deg, #25D366, #128C7E); color: #FFFFFF; box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35); }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1.5px solid var(--border-soft); }
+    .btn-soft:hover { border-color: var(--gold); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1.5px solid rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 9px; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 11px; font-size: 16px; }
+
+    .input, .select, .textarea {
+      width: 100%; background: var(--input-bg);
+      border: 1.5px solid var(--border-soft); border-radius: 12px;
+      padding: 11px 13px; color: var(--text); font-family: inherit; font-size: 13px; outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18); }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px 14px 80px; }
+
+    .neural-hud {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow), var(--glow);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .neural-hud:hover { border-color: rgba(251, 191, 36, 0.55); box-shadow: var(--shadow), 0 0 42px rgba(245, 158, 11, 0.32); }
+    .hud-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: center; }
+
+    .core-stage { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .orbital-ring {
+      position: relative; width: 136px; height: 136px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px; cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .orbital-ring:hover { transform: scale(1.04); }
+    .ring-outer {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 2px dashed rgba(245, 158, 11, 0.6);
+      animation: spinSlow 14s linear infinite;
+    }
+    .ring-inner {
+      position: absolute; inset: 10px; border-radius: 50%;
+      border: 2px solid transparent; border-top-color: var(--gold); border-bottom-color: var(--cyan);
+      animation: spinRev 6s linear infinite;
+    }
+    .core-center {
+      width: 98px; height: 98px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #10255A, #040814);
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; padding: 10px;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.45); z-index: 2;
+      animation: coreBreathe 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes coreBreathe { from { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35); } to { box-shadow: 0 0 32px rgba(56, 189, 248, 0.55); } }
+    .core-center img { width: 100%; height: 100%; object-fit: contain; }
+
+    .orbital-ring.listening .ring-outer { border-color: #EF4444; animation-duration: 2.2s; }
+    .orbital-ring.listening .core-center { border-color: #EF4444; box-shadow: 0 0 32px rgba(239, 68, 68, 0.75); }
+    .orbital-ring.thinking .ring-inner { border-top-color: #38BDF8; border-bottom-color: #38BDF8; animation-duration: 1s; }
+    .orbital-ring.speaking .core-center { border-color: #FBBF24; animation: speakPulse 0.8s infinite alternate; }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinRev { to { transform: rotate(-360deg); } }
+    @keyframes speakPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); box-shadow: 0 0 40px rgba(251, 191, 36, 0.95); }
+    }
+
+    .eq-bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 18px; margin-bottom: 7px; }
+    .eq-bars span { width: 4px; height: 5px; border-radius: 999px; background: var(--gold); }
+    .eq-bars.active span { animation: eqWave 0.55s infinite ease-in-out alternate; }
+    .eq-bars.active span:nth-child(2) { animation-delay: 0.1s; }
+    .eq-bars.active span:nth-child(3) { animation-delay: 0.2s; }
+    .eq-bars.active span:nth-child(4) { animation-delay: 0.3s; }
+    .eq-bars.active span:nth-child(5) { animation-delay: 0.15s; }
+    @keyframes eqWave { from { height: 4px; } to { height: 18px; } }
+
+    .core-state-badge {
+      font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16); color: var(--gold-text); border: 1px solid var(--border);
+    }
+
+    .command-console { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+    .nexa-response-card {
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 14px 16px; min-height: 120px; max-height: 250px; overflow-y: auto;
+    }
+    .resp-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 7px; font-size: 11px; font-weight: 800; color: var(--gold);
+    }
+    .resp-body { font-size: 14px; line-height: 1.62; color: var(--text); }
+    .resp-body strong { color: var(--gold-text); font-weight: 800; }
+
+    .auto-feed-tag {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; margin-right: 6px;
+      font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .auto-feed-tag.warn {
+      background: rgba(245, 158, 11, 0.16); color: var(--gold-text); border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .wa-draft-box {
+      margin-top: 10px; padding: 11px 13px; border-radius: 14px;
+      background: rgba(37, 211, 102, 0.12); border: 1.5px solid rgba(37, 211, 102, 0.45);
+      display: flex; flex-direction: column; gap: 8px;
+      animation: popRise 0.28s ease;
+    }
+
+    .live-transcript-box {
+      display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: var(--text); padding: 10px 13px; border-radius: 13px; font-size: 13px;
+    }
+    .live-transcript-box.show { display: block; }
+
+    .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .q-chip {
+      background: var(--surface-2); border: 1.5px solid var(--border-soft); color: var(--muted);
+      font-family: inherit; font-size: 11.5px; font-weight: 700;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .q-chip:hover { border-color: var(--gold); color: var(--text); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2); }
+
+    .command-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--surface); border: 1.5px solid var(--border-soft);
+      border-radius: 18px; padding: 15px 16px; box-shadow: var(--shadow);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .kpi-card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: var(--shadow), 0 8px 24px rgba(245, 158, 11, 0.22); }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 23px; font-weight: 800; color: var(--gold-text); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--success); font-weight: 700; margin-top: 3px; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: var(--surface); border: 1.5px solid var(--border-soft); color: var(--muted);
+      padding: 9px 15px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.22s ease;
+    }
+    .tab-btn:hover:not(.active) { border-color: var(--gold); color: var(--text); transform: translateY(-2px); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #050B1A; border-color: transparent;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-tab-btn {
+      background: var(--surface-2); border: 1.5px solid var(--border-soft); color: var(--muted);
+      padding: 7px 14px; border-radius: 12px; font-family: inherit; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .sub-tab-btn.active {
+      background: rgba(245, 158, 11, 0.18); border-color: var(--gold); color: var(--gold-text);
+    }
+
+    .pane { display: none; animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .pane.active { display: block; }
+    .sub-pane { display: none; animation: fadeIn 0.22s ease; }
+    .sub-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--surface); border: 1.5px solid var(--border-soft);
+      border-radius: 20px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .card:hover { border-color: rgba(251, 191, 36, 0.45); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--gold-text); }
+
+    .list-box { display: flex; flex-direction: column; gap: 9px; max-height: 410px; overflow-y: auto; }
+    .row-item {
+      background: var(--surface-2); border: 1.5px solid var(--border-soft);
+      border-radius: 13px; padding: 11px 13px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .row-item:hover { border-color: rgba(245, 158, 11, 0.45); transform: translateX(3px); }
+
+    /* OPTIMIZED FINANCE ROW FOR MOBILE (NO WRAPPING OR OPACITY BUGS) */
+    .fin-row-item {
+      background: var(--surface-2); border: 1.5px solid var(--border-soft);
+      border-radius: 13px; padding: 11px 13px;
+      display: flex; flex-direction: column; gap: 7px;
+      transition: border-color 0.2s ease;
+    }
+    .fin-row-item.is-settled { border-color: rgba(16, 185, 129, 0.38); }
+    .fin-row-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%;
+    }
+    .fin-row-title { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
+    .fin-row-meta {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+      font-size: 11.5px; color: var(--muted);
+    }
+    .fin-row-meta span { white-space: nowrap; }
+    .fin-row-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--border-soft);
+    }
+
+    /* BUSINESS ECONOMICS METER CARDS */
+    .econ-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .econ-box {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+    .econ-box-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .econ-box-val { font-size: 17px; font-weight: 800; margin-top: 3px; }
+    .econ-box-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* ULTRA-COMPACT CONTACTS ROW */
+    .ct-compact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .ct-compact-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ct-compact-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ct-compact-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ct-compact-num {
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ct-compact-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800;
+      padding: 2.5px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+      background: rgba(245, 158, 11, 0.16); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .pill.green { background: rgba(16, 185, 129, 0.15); color: var(--success); border-color: rgba(16, 185, 129, 0.35); }
+    .pill.red { background: rgba(239, 68, 68, 0.15); color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    .pill.warm { background: rgba(249, 115, 22, 0.15); color: var(--warm); border-color: rgba(249, 115, 22, 0.35); }
+    .pill.cold { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 250;
+      background: #071538; color: #FDE68A; border: 1.5px solid #F59E0B;
+      padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700; display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      animation: popRise 0.25s ease;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 900px) {
+      .hud-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .econ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .econ-grid .econ-box:last-child { grid-column: 1 / -1; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  
+    /* Android / edge-to-edge safe-area support */
+    html { min-height: 100%; background: var(--bg); }
+    body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    .topbar { padding-top: max(10px, env(safe-area-inset-top)); }
+    @media (max-width: 600px) {
+      button, .btn, a.btn, input, select, textarea { touch-action: manipulation; }
+      input, select, textarea { font-size: 16px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">सफलतापूर्वक सेव हो गया ✓</div>
+
+  <!-- LOGIN GATE -->
+  <div class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="login-logo-wrap"><img src="./logo.webp" alt="Groot Nexa" /></div>
+        <h2 style="font-size:18px; font-weight:800;">Groot Nexa Command</h2>
+        <p style="font-size:12px; color:#64748B; font-weight:600;">आनंद्द कौल • सुरक्षित मास्टर एक्सेस</p>
+      </div>
+      <form id="nexaLoginForm">
+        <div style="margin-bottom:12px;">
+          <input type="email" id="nxEmail" style="width:100%; padding:10px 12px; border:1.5px solid #CBD5E1; border-radius:10px;" placeholder="grooitmedia@gmail.com" required />
+        </div>
+        <div style="margin-bottom:14px;">
+          <div class="pass-wrap">
+            <input type="password" id="nxPass" style="width:100%; padding:10px 38px 10px 12px; border:1.5px solid #CBD5E1; border-radius:10px;" placeholder="पासवर्ड" required />
+            <button type="button" class="eye-btn" onclick="togglePassEye()">👁️</button>
+          </div>
+        </div>
+        <div id="nxLoginErr" style="display:none; color:#DC2626; font-size:12px; font-weight:700; margin-bottom:10px;"></div>
+        <button type="submit" class="btn btn-gold" style="width:100%; padding:11px;">Nexa अनलॉक करें →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo-pill"><img src="./logo.webp" alt="Groot Nexa" /></div>
+      <div class="brand-text">
+        <div class="brand-title">Groot Nexa <span class="live-dot" title="Firebase लाइव सिंक"></span></div>
+        <div class="brand-sub" id="liveIstClock">NEXA NEURAL COMMAND CORE</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn btn-soft btn-icon" id="themeToggleBtn" onclick="toggleTheme()" title="Theme">☀️</button>
+      <button type="button" class="btn btn-soft btn-icon" id="voiceMuteBtn" onclick="toggleAutoVoice()" title="Voice">🔊</button>
+      <button type="button" class="btn btn-gold btn-icon" id="topMenuBtn" onclick="toggleTopMenu()" title="Menu">☰</button>
+
+      <div class="menu-dropdown" id="topMenuDropdown">
+        <button type="button" class="menu-item" onclick="closeTopMenu(); enableNexaPhoneNotifications().then(ok => showToast(ok ? '🔔 फ़ोन नोटिफिकेशन चालू ✓' : '⚠️ ब्राउज़र से अनुमति दें'))">🔔 फ़ोन अलर्ट चालू करें</button>
+        <button type="button" class="menu-item" onclick="closeTopMenu(); playSfx('briefing'); speakExecutiveBriefing()">🎙️ डेली ब्रीफ़िंग सुनें</button>
+        <button type="button" class="menu-item" onclick="closeTopMenu(); playSfx('success'); syncAllPanels(true)">↻ सभी पैनल व स्टोर सिंक</button>
+        <button type="button" class="menu-item" onclick="closeTopMenu(); clearSmartSession()">🧹 नई चैट समरी रीसेट</button>
+        <button type="button" class="menu-item" onclick="closeTopMenu(); playSfx('click'); exportNexaBackup()">💾 JSON बैकअप डाउनलोड</button>
+        <button type="button" class="menu-item danger" onclick="closeTopMenu(); logoutNexa()">⎋ लॉगआउट करें</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- NEXA HUD -->
+    <section class="neural-hud">
+      <div class="hud-grid">
+        <div class="core-stage">
+          <div class="orbital-ring" id="orbitalRing" onclick="toggleNexaRecording()" title="टैप करके बोलें या रोकें">
+            <div class="ring-outer"></div>
+            <div class="ring-inner"></div>
+            <div class="core-center"><img src="./logo.webp" alt="Nexa Core" /></div>
+          </div>
+          <div class="eq-bars" id="eqBars"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="core-state-badge" id="coreStateBadge">NEXA READY • लोगो दबाकर बोलें</div>
+        </div>
+
+        <div class="command-console">
+          <div class="nexa-response-card">
+            <div class="resp-header">
+              <span>⚡ NEXA LIVE TRANSMISSION</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px; font-size:11px;" onclick="replayLastReply()">🔊 सुनें</button>
+                <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px; font-size:11px;" onclick="stopSpeech()">⏹ चुप</button>
+              </div>
+            </div>
+            <div class="resp-body" id="nexaLiveOutput">
+              नमस्ते आनंद्द जी! मैं Nexa हूँ। ऊपर Nexa लोगो पर टैप करके बोलिए या नीचे लिखकर आदेश दीजिए—मैं Google Tasks & Calendar, EV Showroom Panel, Groot Sales, Revalue, Business Economics, घर का हिसाब और WhatsApp सब संभाल सकती हूँ।
+            </div>
+            <div id="nexaAutoTags"></div>
+            <div id="nexaWhatsAppBox"></div>
+          </div>
+
+          <div class="live-transcript-box" id="liveTranscriptBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:var(--danger); font-size:11.5px;">🔴 सुन रही हूँ... (पूरा होने पर लोगो या "भेजें" दबाएं)</strong>
+              <button type="button" class="btn btn-danger btn-sm" style="padding:2px 8px; font-size:10.5px;" onclick="abortRecording()">रद्द</button>
+            </div>
+            <div id="liveSpokenPreview" style="font-style:italic; color:var(--text);">बोलना शुरू करें...</div>
+          </div>
+
+          <div class="quick-chips">
+            <button type="button" class="q-chip" onclick="quickPrompt('मेरे Google Tasks और अगले 7 दिनों के Google Calendar रिमाइंडर बताओ')">📅 Google Tasks/Cal</button>
+            <button type="button" class="q-chip" onclick="quickPrompt('इस महीने की बिज़नेस इकोनॉमिक्स, क्या दे दिया, कितना बाकी है और प्रॉफिट की CFO रिपोर्ट दो')">💼 Business Economics</button>
+            <button type="button" class="q-chip" onclick="quickPrompt('EV पैनल की नई टेस्ट राइड लीड्स, स्कूटी और सपोर्ट रिक्वेस्ट बताओ')">⚡ EV Panel रिपोर्ट</button>
+            <button type="button" class="q-chip" onclick="quickPrompt('Groot Sales के सभी स्टोर्स, उनके पिन, ट्रायल दिन और कमाई की रिपोर्ट दो')">🛍️ Groot Sales रिपोर्ट</button>
+            <button type="button" class="q-chip" onclick="quickPrompt('घर का दूध, पानी, बिजली और रेंट का पूरा हिसाब जोड़कर बताओ')">🥛 घर का हिसाब</button>
+            <button type="button" class="q-chip" onclick="quickPrompt('मेरे सभी पेंडिंग टास्क की लिस्ट बताओ')">✅ पेंडिंग टास्क</button>
+          </div>
+
+          <div class="command-bar">
+            <input type="text" id="nexaTextInput" class="input" style="flex:1; min-width:180px;" placeholder="कमांड दें (जैसे: कल सुबह 10 बजे कॉल रिमाइंडर लगाओ, या रेंट ₹4000 दे दिया)..." />
+            <button type="button" class="btn btn-gold" onclick="sendNexaText()">भेजें →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI SUMMARY -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-lbl">सभी पैनल्स व लाइव क्लाइंट्स</div>
+        <div class="kpi-val" id="kpiTotalClients">0</div>
+        <div class="kpi-sub" id="kpiPanelSub">EV Leads: 0 | Stores: 0 | AI: 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Cold / Warm / Hot लीड्स</div>
+        <div class="kpi-val" id="kpiLeadsCount">0</div>
+        <div class="kpi-sub" id="kpiLeadsTemp">Hot: 0 | Warm: 0 | Cold: 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">मासिक Net Profit / कैशफ़्लो</div>
+        <div class="kpi-val" id="kpiNetBalance">₹0</div>
+        <div class="kpi-sub" id="kpiFinanceSub">Sales: ₹0 | खर्च: ₹0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">पेंडिंग टास्क व इश्यूज़</div>
+        <div class="kpi-val" id="kpiActionCount">0</div>
+        <div class="kpi-sub" id="kpiActionSub">Tasks: 0 | Issues: 0</div>
+      </div>
+    </div>
+
+    <!-- CLEAN 6 ORGANIZED MAIN TABS -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab_panePanels" onclick="switchPane('panePanels', this); playSfx('click')">🌐 All Panels Hub</button>
+      <button type="button" class="tab-btn" id="tab_paneCompany" onclick="switchPane('paneCompany', this); playSfx('click')">🏢 Company & Ops</button>
+      <button type="button" class="tab-btn" id="tab_paneFinance" onclick="switchPane('paneFinance', this); playSfx('click')">💼 Finance & Economics</button>
+      <button type="button" class="tab-btn" id="tab_paneManager" onclick="switchPane('paneManager', this); playSfx('click')">🥛 घर का हिसाब</button>
+      <button type="button" class="tab-btn" id="tab_paneContacts" onclick="switchPane('paneContacts', this); playSfx('click')">📇 Contacts & WA</button>
+      <button type="button" class="tab-btn" id="tab_paneBrain" onclick="switchPane('paneBrain', this); playSfx('click')">🧠 Strategy & Brain</button>
+    </div>
+
+    <!-- TAB 1: ALL PANELS HUB -->
+    <section class="pane active" id="panePanels">
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head"><div class="card-title">⚡ EV Showroom</div><span class="pill green">ev.grootmedia.in</span></div>
+          <div id="panelEVInfo" style="font-size:12px; color:var(--muted); line-height:1.65; margin-bottom:10px;">लोड हो रहा है...</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="https://ev.grootmedia.in" target="_blank" class="btn btn-gold btn-sm">साइट ↗</a>
+            <a href="https://ev.grootmedia.in/admin.html?nexa_master=1" target="_blank" class="btn btn-soft btn-sm">एडमिन ↗</a>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head"><div class="card-title">🛍️ Groot Sales</div><span class="pill green">sales.grootmedia.in</span></div>
+          <div id="panelStoreInfo" style="font-size:12px; color:var(--muted); line-height:1.65; margin-bottom:10px;">लोड हो रहा है...</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="https://sales.grootmedia.in" target="_blank" class="btn btn-gold btn-sm">स्टोर ↗</a>
+            <button type="button" class="btn btn-soft btn-sm" onclick="logQuickIssue('Groot Store')">+ इश्यू</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head"><div class="card-title">🧠 Groot Consultant</div><span class="pill green">ai.grootmedia.in</span></div>
+          <div id="panelConsultantInfo" style="font-size:12px; color:var(--muted); line-height:1.65; margin-bottom:10px;">लोड हो रहा है...</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="https://ai.grootmedia.in/admin.html" target="_blank" class="btn btn-gold btn-sm">एडमिन ↗</a>
+            <a href="https://ai.grootmedia.in" target="_blank" class="btn btn-soft btn-sm">ऐप ↗</a>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head"><div class="card-title">🏢 Groot Media</div><span class="pill green">grootmedia.in</span></div>
+          <div id="panelAgencyInfo" style="font-size:12px; color:var(--muted); line-height:1.65; margin-bottom:10px;">लोड हो रहा है...</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="https://grootmedia.in" target="_blank" class="btn btn-gold btn-sm">वेबसाइट ↗</a>
+            <button type="button" class="btn btn-soft btn-sm" onclick="runSystemAudit()">🛡️ स्कैन</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="subbtn_subEVPanel" onclick="switchSubPane('panePanels', 'subEVPanel', this); playSfx('click')">⚡ EV Showroom Control</button>
+        <button type="button" class="sub-tab-btn" id="subbtn_subSalesPanel" onclick="switchSubPane('panePanels', 'subSalesPanel', this); playSfx('click')">🛍️ Groot Sales Control</button>
+        <button type="button" class="sub-tab-btn" id="subbtn_subRevaluePanel" onclick="switchSubPane('panePanels', 'subRevaluePanel', this); playSfx('click')">🏪 Revalue Market</button>
+        <button type="button" class="sub-tab-btn" id="subbtn_subAuditPanel" onclick="switchSubPane('panePanels', 'subAuditPanel', this); playSfx('click')">🛡️ Team & System Audit</button>
+      </div>
+
+      <div class="sub-pane active" id="subEVPanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⚡ EV Showroom Master Control</div>
+              <a href="https://ev.grootmedia.in/admin.html?nexa_master=1" target="_blank" class="pill green" style="text-decoration:none;">Open Master Admin ↗</a>
+            </div>
+            <div id="evSummaryStats" style="background:var(--surface-2); border:1px solid var(--border); border-radius:13px; padding:11px 13px; margin-bottom:12px; font-size:12.5px; line-height:1.7;">
+              EV पैनल डेटा सिंक हो रहा है...
+            </div>
+            <form id="nexaEVControlForm">
+              <div class="grid-2" style="margin-bottom:10px;">
+                <input type="text" id="nxEvDealerId" class="input" value="default_ev_dealer" placeholder="Dealer ID (default_ev_dealer)" required />
+                <select id="nxEvTheme" class="select">
+                  <option value="">थीम न बदलें (Keep Current)</option>
+                  <option value="emerald_obsidian">Emerald & Obsidian (Green)</option>
+                  <option value="crimson_carbon">Racing Red & Carbon</option>
+                  <option value="royal_blue">Royal Blue & Cyan</option>
+                  <option value="sunrise_gold">Luxury Gold & Black</option>
+                  <option value="cyber_purple">Neon Purple & Pink</option>
+                  <option value="electric_cyan">Electric Cyan EV</option>
+                  <option value="sunset_orange">Sport Orange & Dark</option>
+                </select>
+              </div>
+              <div style="margin-bottom:10px;">
+                <input type="text" id="nxEvOffer" class="input" placeholder="नया Live Offer बैनर (जैसे: ₹0 Down Payment + ₹12,000 Cashback)" />
+              </div>
+              <div style="margin-bottom:10px;">
+                <input type="text" id="nxEvSupportReply" class="input" placeholder="डीलर के Marketing/Support चैट में सीधा रिप्लाई भेजें..." />
+              </div>
+              <button type="submit" class="btn btn-gold">⚡ EV पैनल पर लाइव अपडेट भेजें</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📋 EV डीलर्स, लीड्स व सपोर्ट रिक्वेस्ट</div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); syncAllPanels(true)">↻ सिंक</button>
+            </div>
+            <div class="list-box" id="nexaEVDetailsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-pane" id="subSalesPanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🛍️ नया Groot Sales स्टोर व ID/PIN बनाएं</div>
+              <a href="https://sales.grootmedia.in" target="_blank" class="pill green" style="text-decoration:none;">sales.grootmedia.in ↗</a>
+            </div>
+            <div id="salesSummaryStats" style="background:var(--surface-2); border:1px solid var(--border); border-radius:13px; padding:11px 13px; margin-bottom:12px; font-size:12.5px; line-height:1.7;">
+              Groot Sales डेटा सिंक हो रहा है...
+            </div>
+            <form id="nexaCreateSalesStoreForm">
+              <div class="grid-2" style="margin-bottom:10px;">
+                <input type="text" id="nxStoreBizName" class="input" placeholder="दुकान का नाम *" required />
+                <input type="text" id="nxStoreOwner" class="input" placeholder="मालिक का नाम *" required />
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <input type="tel" id="nxStorePhone" class="input" placeholder="WhatsApp नंबर (10-अंक) *" required />
+                <input type="text" inputmode="numeric" id="nxStorePin" class="input" value="2233" placeholder="Admin PIN" required />
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <select id="nxStoreTrialDays" class="select">
+                  <option value="3">3 दिन Free Trial</option>
+                  <option value="7" selected>7 दिन Free Trial</option>
+                  <option value="10">10 दिन Free Trial</option>
+                  <option value="15">15 दिन Free Trial</option>
+                  <option value="30">30 दिन Free Trial</option>
+                </select>
+                <input type="number" id="nxStorePrice" class="input" value="8500" placeholder="Lock / Plan Price (₹)" required />
+              </div>
+              <div style="margin-bottom:10px;">
+                <input type="text" id="nxStoreAddress" class="input" placeholder="दुकान का पता (Hanumangarh Junction)" />
+              </div>
+              <button type="submit" class="btn btn-gold">🚀 नया स्टोर लाइव करें</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">⚡ लाइव क्लाइंट स्टोर्स (PIN • Trial • Price)</div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); syncAllPanels(true)">↻ सिंक</button>
+            </div>
+            <div class="list-box" id="nexaSalesStoresList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-pane" id="subRevaluePanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🏪 Revalue — नया सामान जोड़ें</div>
+              <a href="https://revalue.grootmedia.in" target="_blank" class="pill green" style="text-decoration:none;">revalue.grootmedia.in ↗</a>
+            </div>
+            <div id="revalueSummaryStats" style="background:var(--surface-2); border:1px solid var(--border); border-radius:13px; padding:11px 13px; margin-bottom:12px; font-size:12.5px; line-height:1.7;">
+              लोड हो रहा है...
+            </div>
+            <form id="revalueAddForm">
+              <div class="grid-2" style="margin-bottom:10px;">
+                <input type="text" id="rvTitle" class="input" placeholder="सामान का नाम *" required />
+                <select id="rvCategory" class="select">
+                  <option value="फर्नीचर">फर्नीचर</option>
+                  <option value="ऑफिस फर्नीचर">ऑफिस फर्नीचर</option>
+                  <option value="होम अप्लायंसेज">होम अप्लायंसेज</option>
+                  <option value="मोबाइल व इलेक्ट्रॉनिक्स">मोबाइल व इलेक्ट्रॉनिक्स</option>
+                  <option value="कमर्शियल सामान">कमर्शियल सामान</option>
+                </select>
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <input type="number" id="rvPrice" class="input" placeholder="बिक्री रेट (₹) *" required />
+                <input type="number" id="rvMrp" class="input" placeholder="नए की कीमत (MRP ₹)" />
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <input type="text" id="rvSellerName" class="input" placeholder="विक्रेता का नाम *" required />
+                <input type="tel" id="rvSellerPhone" class="input" placeholder="विक्रेता मोबाइल नंबर *" required />
+              </div>
+              <div style="margin-bottom:10px;">
+                <input type="text" id="rvArea" class="input" placeholder="इलाका (हनुमानगढ़ सिटी)" value="हनुमानगढ़ सिटी" />
+              </div>
+              <div style="margin-bottom:10px;">
+                <textarea id="rvDesc" class="textarea" rows="2" placeholder="कंडीशन और विवरण..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold">Revalue पर लाइव जोड़ें</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">📦 Revalue स्टॉक व गोपनीय विक्रेता लिस्ट</div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); syncAllPanels(true)">↻ सिंक</button>
+            </div>
+            <div class="list-box" id="revalueItemsList"></div>
+            <div class="card-head" style="margin-top:14px; border-top:1px dashed var(--border-soft); padding-top:12px;">
+              <div class="card-title" style="font-size:13.5px;">👥 रजिस्टर्ड Revalue कस्टमर / विक्रेता</div>
+            </div>
+            <div class="list-box" id="revalueUsersList" style="max-height:180px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-pane" id="subAuditPanel">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">👥 Groot Store — Leader & Partner नेटवर्क</div>
+            <span class="pill">Firebase लाइव टीम डेटा</span>
+          </div>
+          <div class="grid-3">
+            <div class="row-item" style="flex-direction:column;">
+              <span class="pill warm">Leader Panel</span>
+              <div style="font-size:20px; font-weight:800; color:var(--gold-text); margin-top:4px;" id="stLeadersCount">0</div>
+              <div style="font-size:12px; color:var(--muted);">कुल सक्रिय लीडर्स</div>
+            </div>
+            <div class="row-item" style="flex-direction:column;">
+              <span class="pill green">Partner Panel</span>
+              <div style="font-size:20px; font-weight:800; color:var(--gold-text); margin-top:4px;" id="stPartnersCount">0</div>
+              <div style="font-size:12px; color:var(--muted);">कुल सक्रिय पार्टनर्स</div>
+            </div>
+            <div class="row-item" style="flex-direction:column;">
+              <span class="pill cold">Live Client Stores</span>
+              <div style="font-size:20px; font-weight:800; color:var(--gold-text); margin-top:4px;" id="stSalesTeamCount">0</div>
+              <div style="font-size:12px; color:var(--muted);">कुल बनाए गए स्टोर्स</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">🛡️ सभी 6 सिस्टम हेल्थ ऑडिट (Google Bridge सहित)</div><button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); runSystemAudit()">⚡ स्कैन करें</button></div>
+          <div class="list-box" id="auditList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPANY & OPERATIONS -->
+    <section class="pane" id="paneCompany">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="subbtn_subLeads" onclick="switchSubPane('paneCompany', 'subLeads', this); playSfx('click')">🔥 Sales & Leads</button>
+        <button type="button" class="sub-tab-btn" id="subbtn_subVisits" onclick="switchSubPane('paneCompany', 'subVisits', this); playSfx('click')">🤝 Field Visits</button>
+        <button type="button" class="sub-tab-btn" id="subbtn_subOps" onclick="switchSubPane('paneCompany', 'subOps', this); playSfx('click')">✅ Tasks & Issues</button>
+      </div>
+
+      <div class="sub-pane active" id="subLeads">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">🎯 नई लीड जोड़ें</div></div>
+            <form id="leadForm">
+              <div style="margin-bottom:10px;"><input type="text" id="ldName" class="input" placeholder="क्लाइंट का नाम व बिज़नेस" required /></div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <select id="ldTemp" class="select"><option value="Hot">🔥 Hot Lead</option><option value="Warm" selected>🟠 Warm Lead</option><option value="Cold">❄️ Cold Lead</option></select>
+                <select id="ldProject" class="select"><option value="EV Panel">EV Showroom Panel</option><option value="Groot Store">Groot Store</option><option value="Website / E-Com">Website / E-Commerce</option><option value="Meta / Google Ads">Meta / Google Ads</option><option value="GMB Ranking">GMB Ranking</option><option value="Groot AI">Groot AI</option></select>
+              </div>
+              <div style="margin-bottom:10px;"><textarea id="ldDetail" class="textarea" rows="3" placeholder="कॉल नोट्स और अगला कदम..." required></textarea></div>
+              <button type="submit" class="btn btn-gold">लीड सेव करें</button>
+            </form>
+          </div>
+          <div class="card"><div class="card-head"><div class="card-title">📊 लीड पाइपलाइन</div></div><div class="list-box" id="leadsList"></div></div>
+        </div>
+      </div>
+
+      <div class="sub-pane" id="subVisits">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">🤝 क्लाइंट मीटिंग / फील्ड विज़िट लॉग</div><span class="pill green">बोलकर या लिखकर सेव करें</span></div>
+            <form id="visitForm">
+              <div class="grid-2" style="margin-bottom:10px;">
+                <input type="text" id="vsName" class="input" placeholder="व्यक्ति / क्लाइंट का नाम *" required />
+                <input type="tel" id="vsPhone" class="input" placeholder="फ़ोन नंबर *" required />
+              </div>
+              <div style="margin-bottom:10px;">
+                <input type="text" id="vsAddress" class="input" placeholder="शॉप / बिज़नेस व पूरा एड्रेस" />
+              </div>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <select id="vsService" class="select"></select>
+                <input type="datetime-local" id="vsFollowup" class="input" title="अगला फॉलो-अप समय" />
+              </div>
+              <div style="margin-bottom:10px;">
+                <textarea id="vsNotes" class="textarea" rows="3" placeholder="किस टॉपिक पर बात हुई? क्लाइंट की ज़रूरत और मुख्य इशू लिखें..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold">मीटिंग रिकॉर्ड सेव करें</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">📋 क्लाइंट मीटिंग रजिस्टर</div></div>
+            <div class="list-box" id="visitsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-pane" id="subOps">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">✅ शेड्यूल टास्क (Google Tasks & Alerts)</div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="enableNexaPhoneNotifications().then(ok => showToast(ok ? '🔔 फ़ोन अलर्ट चालू ✓' : '⚠️ अनुमति ब्लॉक है'))">🔔 Allow Alerts</button>
+            </div>
+            <form id="opsTaskForm" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+              <input type="text" id="opTaskTitle" class="input" placeholder="नया टास्क लिखें..." required />
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="datetime-local" id="opTaskDue" class="input" style="flex:1; min-width:170px;" title="नोटिफिकेशन तारीख व समय" />
+                <button type="submit" class="btn btn-gold">टास्क + अलर्ट जोड़ें</button>
+              </div>
+            </form>
+            <div class="list-box" id="opsTasksList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">🚨 इश्यू ट्रैकर (L1/L2)</div></div>
+            <form id="opsIssueForm" style="margin-bottom:10px;">
+              <div class="grid-2" style="margin-bottom:8px;">
+                <select id="opIssueProject" class="select"><option value="EV Panel">EV Panel</option><option value="Groot Consultant">Groot Consultant</option><option value="Groot Store">Groot Store</option><option value="Grootmedia.in">Grootmedia.in</option><option value="Groot Nexa">Groot Nexa</option></select>
+                <input type="text" id="opIssueTitle" class="input" placeholder="दिक्कत लिखें..." required />
+              </div>
+              <button type="submit" class="btn btn-danger btn-sm">इश्यू दर्ज करें</button>
+            </form>
+            <div class="list-box" id="opsIssuesList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUSINESS ECONOMICS & CFO -->
+    <section class="pane" id="paneFinance">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div class="card-title">💼 Business Economics & CFO Live Dashboard</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="month" id="econMonthFilter" class="input" style="width:auto; padding:6px 10px; font-size:12px;" onchange="renderAllViews()" />
+            <button type="button" class="btn btn-gold btn-sm" onclick="quickPrompt('मेरे इस महीने के Business Economics, क्या दे दिया, कितना बाकी है और प्रॉफिट का विश्लेषण करके CFO सलाह दो')">🧠 Nexa CFO सलाह</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearFinanceEntriesPrompt()">🧹 पुराना डेटा साफ़ करें</button>
+          </div>
+        </div>
+        <div class="econ-grid">
+          <div class="econ-box">
+            <div class="econ-box-lbl">📈 कुल Sales (आवक)</div>
+            <div class="econ-box-val" style="color:var(--success);" id="econSalesVal">₹0</div>
+            <div class="econ-box-sub" id="econSalesSub">0 एंट्रीज़</div>
+          </div>
+          <div class="econ-box">
+            <div class="econ-box-lbl">🏢 Fixed खर्चे (तय)</div>
+            <div class="econ-box-val" style="color:var(--danger);" id="econFixedVal">₹0</div>
+            <div class="econ-box-sub" id="econFixedPaidSub">दे दिया: ₹0 | बाकी: ₹0</div>
+          </div>
+          <div class="econ-box">
+            <div class="econ-box-lbl">⚡ Variable खर्चे</div>
+            <div class="econ-box-val" style="color:var(--warm);" id="econVarVal">₹0</div>
+            <div class="econ-box-sub" id="econVarPaidSub">दे दिया: ₹0 | बाकी: ₹0</div>
+          </div>
+          <div class="econ-box">
+            <div class="econ-box-lbl">💰 Net Profit (बचत)</div>
+            <div class="econ-box-val" style="color:var(--gold-text);" id="econNetVal">₹0</div>
+            <div class="econ-box-sub" id="econBreakEvenSub">Break-Even: ₹0 बाकी</div>
+          </div>
+          <div class="econ-box">
+            <div class="econ-box-lbl">⏳ Market Credit (उधार)</div>
+            <div class="econ-box-val" style="color:var(--cyan);" id="econCreditVal">₹0</div>
+            <div class="econ-box-sub" id="econPayableSub">देना बाकी: ₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🧾 नई Economics / बिल / उधार एंट्री</div>
+            <span class="pill green">Paid / Pending ट्रैक</span>
+          </div>
+          <form id="financeForm">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <select id="fnEconType" class="select">
+                <option value="sales">➕ Sales / Income (आवक)</option>
+                <option value="fixed">🏢 Fixed Expense (रेंट / बिल / चाय)</option>
+                <option value="variable">⚡ Variable Expense (बाइक / Ads / वेंडर)</option>
+                <option value="receivable">⏳ Credit Receivable (क्लाइंट पर उधार)</option>
+                <option value="payable">📌 Credit Payable (वेंडर को देना बाकी)</option>
+              </select>
+              <input type="number" id="fnAmount" class="input" placeholder="कुल राशि (₹) *" required />
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <input type="number" id="fnPaidAmount" class="input" placeholder="अभी कितना दे दिया? (Paid ₹, खाली = 0)" />
+              <input type="date" id="fnDate" class="input" title="तारीख" required />
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <select id="fnProject" class="select">
+                <option value="Groot Media">Groot Media Agency</option>
+                <option value="EV Panel">EV Showroom Panel</option>
+                <option value="Groot Sales">Groot Sales</option>
+                <option value="Zindagi Dobara">Zindagi Dobara</option>
+                <option value="Revalue">Revalue</option>
+                <option value="Office / General">Office / General</option>
+              </select>
+              <input type="text" id="fnPartyName" class="input" placeholder="व्यक्ति / क्लाइंट / बिल तारीख नोट (जैसे: 15 तारीख)" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <input type="text" id="fnTitle" class="input" placeholder="विवरण (जैसे: ऑफिस रेंट, लाइट बिल, पानी, चाय, बाइक खर्च) *" required />
+            </div>
+            <button type="submit" class="btn btn-gold">तारीख के साथ सेव करें</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📒 Business Economics लेजर (Paid / Pending)</div>
+            <select id="fnFilterType" class="select" style="width:auto; padding:5px 9px; font-size:11.5px;" onchange="renderAllViews()">
+              <option value="all">सभी एंट्रीज़</option>
+              <option value="pending_bills">⏳ बकाया बिल / खर्च (Pending)</option>
+              <option value="receivable">⏳ क्लाइंट उधार (लेना है)</option>
+              <option value="payable">📌 देना बाकी (Payable)</option>
+              <option value="fixed">🏢 Fixed खर्चे</option>
+              <option value="variable">⚡ Variable खर्चे</option>
+              <option value="sales">➕ Sales / Income</option>
+              <option value="settled_history">✅ चुकता हिस्ट्री (Settled)</option>
+            </select>
+          </div>
+          <div class="list-box" id="financeList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GHAR KA HISAB -->
+    <section class="pane" id="paneManager">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">🥛 Groot Manager — घर का हिसाब (Read + Write)</div>
+            <span class="pill green">grootmanager-3c0ca सिंक</span>
+          </div>
+          <div id="managerSummaryStats" style="background:var(--surface-2); border:1px solid var(--border); border-radius:13px; padding:11px 13px; margin-bottom:12px; font-size:12.5px; line-height:1.7;">
+            लोड हो रहा है...
+          </div>
+          <form id="managerEntryForm">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <select id="mgCategory" class="select">
+                <option value="Milk">🥛 दूध (Milk)</option>
+                <option value="Water">💧 पानी (Water)</option>
+                <option value="Electricity">⚡ बिजली (Electricity)</option>
+                <option value="Rent">🏠 रेंट / किराया (Rent)</option>
+                <option value="Payment">✅ पेमेंट जमा (Payment)</option>
+              </select>
+              <input type="number" id="mgAmount" class="input" placeholder="राशि (₹) *" required />
+            </div>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <select id="mgUser" class="select">
+                <option value="Anand Kaul">Anand Kaul</option>
+                <option value="Jyoti Kaul">Jyoti Kaul</option>
+                <option value="Divya Kaul">Divya Kaul</option>
+              </select>
+              <input type="text" id="mgNote" class="input" placeholder="नोट (जैसे: 1.5 kg दूध या बिल)" />
+            </div>
+            <button type="submit" class="btn btn-gold">घर के हिसाब में सेव करें</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📒 घर की हालिया एंट्रीज़</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); syncAllPanels(true)">↻ सिंक</button>
+          </div>
+          <div class="list-box" id="managerList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CONTACTS & WHATSAPP -->
+    <section class="pane" id="paneContacts">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📇 कॉन्टैक्ट बुक व बल्क इम्पोर्ट</div>
+            <span class="pill green" id="contactsTotalPill">0 सेव्ड</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button type="button" class="btn btn-gold btn-sm" onclick="pickPhoneContacts()">📱 फ़ोनबुक से चुनें (Multi)</button>
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              📂 पूरी .VCF फ़ाइल इम्पोर्ट करें
+              <input type="file" id="vcfFileInput" accept=".vcf,text/vcard" style="display:none;" onchange="importVcfFile(this)" />
+            </label>
+          </div>
+          <form id="contactForm">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <input type="text" id="ctName" class="input" placeholder="नाम (जैसे: Jyoti, Vijay Bhai) *" required />
+              <input type="tel" id="ctPhone" class="input" placeholder="10-अंक मोबाइल नंबर *" required />
+            </div>
+            <div style="margin-bottom:10px;">
+              <input type="text" id="ctNote" class="input" placeholder="पहचान / नोट (वैकल्पिक)" />
+            </div>
+            <button type="submit" class="btn btn-gold">कॉन्टैक्ट सेव करें</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📲 सेव्ड कॉन्टैक्ट्स (स्लिम लिस्ट)</div>
+            <input type="text" id="ctSearch" class="input" style="max-width:170px; padding:6px 10px; font-size:12px;" placeholder="नाम या नंबर खोजें..." oninput="renderContactsList()" />
+          </div>
+          <div class="ct-compact-list" id="contactsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: STRATEGY, VOICE & NEXA BRAIN -->
+    <section class="pane" id="paneBrain">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="subbtn_subBrainOwner" onclick="switchSubPane('paneBrain', 'subBrainOwner', this); playSfx('click')">🔒 Nexa Brain (Owner Only)</button>
+        <button type="button" class="sub-tab-btn" id="subbtn_subStrategyVoice" onclick="switchSubPane('paneBrain', 'subStrategyVoice', this); playSfx('click')">🧠 Strategy & Voice Settings</button>
+      </div>
+
+      <div class="sub-pane active" id="subBrainOwner">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🔒 नया डिफ़ॉल्ट नेचर / इंस्ट्रक्शन बॉक्स</div>
+              <span class="pill red">केवल आप बदल सकते हैं</span>
+            </div>
+            <form id="instructionForm">
+              <div style="margin-bottom:10px;">
+                <input type="text" id="insTitle" class="input" placeholder="बॉक्स का शीर्षक (जैसे: डिफ़ॉल्ट नेचर व टोन)" required />
+              </div>
+              <div style="margin-bottom:10px;">
+                <textarea id="insBody" class="textarea" rows="4" placeholder="Nexa का डिफ़ॉल्ट नेचर या नियम लिखें (Nexa खुद इसे नहीं बदल पाएगी)..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-gold">इंस्ट्रक्शन बॉक्स सेव करें</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🧩 आपके इंस्ट्रक्शन बॉक्सेस व स्मार्ट मेमोरी</div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); saveAllInstructions()">💾 बदलाव सेव करें</button>
+            </div>
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:12px;">
+              <strong style="color:var(--gold);">🧠 ऑटो-रोलिंग चैट समरी:</strong>
+              <div id="rollingSummaryView" style="color:var(--muted); margin-top:4px;">अभी कोई पुरानी समरी नहीं है।</div>
+            </div>
+            <div class="list-box" id="instructionsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-pane" id="subStrategyVoice">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">🧠 सेव्ड स्ट्रैटेजी व प्लानिंग (Firebase)</div></div>
+            <form id="strategyForm" style="margin-bottom:10px;">
+              <div style="margin-bottom:8px;"><input type="text" id="stTitle" class="input" placeholder="स्ट्रैटेजी का शीर्षक..." required /></div>
+              <div style="margin-bottom:8px;"><textarea id="stDetail" class="textarea" rows="3" placeholder="कम शब्दों में मुख्य प्लानिंग..." required></textarea></div>
+              <button type="submit" class="btn btn-gold">स्ट्रैटेजी सेव करें</button>
+            </form>
+            <div class="list-box" id="strategyList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">🔊 वॉइसओवर स्पीड व आवाज़</div></div>
+            <div style="margin-bottom:10px;">
+              <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">वॉइस चुनें</label>
+              <select id="voicePicker" class="select"></select>
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">स्पीड</label>
+              <select id="voiceSpeed" class="select"><option value="1.05">सामान्य (1.05x)</option><option value="1.18" selected>स्मार्ट तेज़ (1.18x)</option><option value="1.30">सुपर फास्ट (1.30x)</option></select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="playSfx('click'); testNexaVoiceover()">▶ वॉइस टेस्ट</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); exportNexaBackup()">💾 JSON बैकअप</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+<script>
+    const ADMIN_EMAIL = "grooitmedia@gmail.com";
+    const ADMIN_PASS = "groot@123";
+    const PROXY_WORKER_URL = "https://groot-api-test.grooitmedia.workers.dev";
+    const FIREBASE_DB_URL = "https://groot-ai-55533-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const GROOT_SALES_DB_URL = "https://groot-sales-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const EV_PANEL_DB_URL = "https://ev-panel-a0956-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const NEXA_NODE = `${FIREBASE_DB_URL}/groot_nexa`;
+
+    let autoVoiceOn = true;
+    let lastNexaReplyText = "नमस्ते आनंद्द जी! मैं Nexa हूँ। बताइए क्या आदेश है?";
+    let chatMemory = [];
+    let rollingSummary = "";
+    let livePanels = {
+      consultantClients: 0,
+      consultantQueries: 0,
+      consultantLeads: 0,
+      storeServices: 0,
+      storeTenants: 0,
+      storeLeaders: 0,
+      storePartners: 0,
+      storeSalesTeam: 0
+    };
+    let serviceOptions = [
+      "EV Showroom Panel",
+      "Website Development",
+      "Meta & Google Ads",
+      "Google My Business (GMB)",
+      "Groot AI / Chatbot",
+      "Groot Store (E-Commerce)",
+      "WhatsApp Automation",
+      "Custom Web App / Project"
+    ];
+    let nexaDB = {
+      leads: [],
+      finance: [],
+      tasks: [],
+      issues: [],
+      strategy: [],
+      visits: [],
+      contacts: [],
+      instructions: []
+    };
+    let managerDB = { entries: [], profiles: {} };
+    let revalueDB = { items: [], users: [] };
+    let salesDB = { stores: [], partners: [] };
+    let evDB = { dealers: [], supportRequests: [] };
+
+    function toList(obj) {
+      if (!obj) return [];
+      if (Array.isArray(obj)) return obj.filter(Boolean);
+      if (typeof obj === "object") {
+        return Object.entries(obj).map(([id, v]) => (typeof v === "object" && v !== null ? { id, ...v } : { id, val: v }));
+      }
+      return [];
+    }
+
+    function getTodayISODate() {
+      return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    }
+
+    // ================= DIRECT PHONE NOTIFICATION & TASK BRIEFING ENGINE =================
+    async function enableNexaPhoneNotifications() {
+      if (!("Notification" in window)) return false;
+      if (Notification.permission === "granted") return true;
+      if (Notification.permission !== "denied") {
+        const perm = await Notification.requestPermission();
+        return perm === "granted";
+      }
+      return false;
+    }
+
+    async function sendNexaPhoneAlert(title, bodyText) {
+      const allowed = await enableNexaPhoneNotifications();
+      if (!allowed) return;
+      try {
+        const reg = await navigator.serviceWorker?.getRegistration();
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, {
+            body: bodyText,
+            tag: "nexa-task-reminder",
+            renotify: true,
+            vibrate: [200, 100, 200]
+          });
+        } else {
+          new Notification(title, { body: bodyText, tag: "nexa-task-reminder" });
+        }
+      } catch (e) {}
+    }
+
+    function runNexaTaskBriefing(tasksList = []) {
+      const now = Date.now();
+      const upcoming = (tasksList || []).filter(
+        (t) => t && t.status !== "completed" && t.status !== "done" && !t.done && t.dueAt
+      );
+      if (!upcoming.length) return;
+
+      const messages = [];
+      upcoming.forEach((task) => {
+        const dueMs = new Date(task.dueAt).getTime();
+        if (isNaN(dueMs)) return;
+
+        const diffMins = Math.round((dueMs - now) / 60000);
+        const taskTitle = task.title || task.detail || "Pending Task";
+
+        if (diffMins <= 60 && diffMins >= -180) {
+          const timeLabel =
+            diffMins > 0
+              ? `सिर्फ़ ${diffMins} मिनट रह गए हैं`
+              : diffMins === 0
+              ? `अभी सटीक समय हो गया है`
+              : `${Math.abs(diffMins)} मिनट लेट हो चुका है`;
+
+          messages.push(`Boss, "${taskTitle}" करना है — ${timeLabel}.`);
+
+          const key = `nexa_alert_${task.id || taskTitle}`;
+          const lastNotified = Number(localStorage.getItem(key) || 0);
+          if (now - lastNotified > 15 * 60 * 1000) {
+            localStorage.setItem(key, String(now));
+            sendNexaPhoneAlert("⚡ Nexa Task Alert", `${taskTitle} — ${timeLabel}`);
+          }
+        }
+      });
+
+      if (messages.length > 0) {
+        const fullBriefing = messages.join("\n");
+        const replyBox = document.getElementById("nexaLiveOutput");
+        if (replyBox) replyBox.innerHTML = formatRichText(fullBriefing);
+        if (autoVoiceOn) speakNexa(messages[0]);
+      }
+    }
+
+    function getISTGreeting() {
+      const hr = Number(new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }));
+      if (hr >= 5 && hr < 12) return "गुड मॉर्निंग आनंद्द जी";
+      if (hr >= 12 && hr < 17) return "गुड आफ्टरनून आनंद्द जी";
+      if (hr >= 17 && hr < 21) return "गुड इवनिंग आनंद्द जी";
+      return "नमस्ते आनंद्द जी";
+    }
+
+    function updateIstClock() {
+      const el = document.getElementById("liveIstClock");
+      if (!el) return;
+      const nowStr = new Date().toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+      el.textContent = `IST • ${nowStr}`;
+    }
+    updateIstClock();
+    setInterval(updateIstClock, 30000);
+
+    function playSfx(type) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const now = ctx.currentTime;
+        if (type === "micStart") {
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+          gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.22);
+        } else if (type === "success") {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = "triangle"; o.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.001, now + i * 0.08); g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
+            o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.2);
+          });
+        } else if (type === "alert") {
+          [350, 280, 420].forEach((f, i) => {
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = "sawtooth"; o.frequency.setValueAtTime(f, now + i * 0.12);
+            g.gain.setValueAtTime(0.001, now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.15, now + i * 0.12 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.15);
+            o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.18);
+          });
+        } else if (type === "briefing") {
+          [440, 554.37, 659.25, 880].forEach((f, i) => {
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.09);
+            g.gain.setValueAtTime(0.001, now + i * 0.09); g.gain.exponentialRampToValueAtTime(0.1, now + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+            o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.25);
+          });
+        } else {
+          const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(320, now);
+          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.08, now + 0.01); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.06);
+        }
+      } catch {}
+    }
+
+    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); }
+    function esc(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function formatRichText(str) { return esc(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>"); }
+
+    function setCoreState(mode, labelText) {
+      const ring = document.getElementById("orbitalRing");
+      const eq = document.getElementById("eqBars");
+      const badge = document.getElementById("coreStateBadge");
+      ring.classList.remove("listening", "thinking", "speaking");
+      eq.classList.remove("active");
+      if (mode === "listening") { ring.classList.add("listening"); eq.classList.add("active"); }
+      else if (mode === "thinking") { ring.classList.add("thinking"); }
+      else if (mode === "speaking") { ring.classList.add("speaking"); eq.classList.add("active"); }
+      badge.textContent = labelText;
+    }
+
+    function toggleTopMenu() { playSfx('click'); document.getElementById("topMenuDropdown").classList.toggle("open"); }
+    function closeTopMenu() { document.getElementById("topMenuDropdown").classList.remove("open"); }
+    window.addEventListener("click", (e) => { if (!e.target.closest("#topMenuBtn") && !e.target.closest("#topMenuDropdown")) closeTopMenu(); });
+
+    // LOGIN GATE
+    const loginGate = document.getElementById("loginGate");
+    if (localStorage.getItem("groot_nexa_auth") === "ok") loginGate.classList.add("hidden");
+    function togglePassEye() { const inp = document.getElementById("nxPass"); inp.type = inp.type === "password" ? "text" : "password"; }
+
+    document.getElementById("nexaLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const em = document.getElementById("nxEmail").value.trim().toLowerCase();
+      const pw = document.getElementById("nxPass").value.trim();
+      if (em === ADMIN_EMAIL && pw === ADMIN_PASS) {
+        localStorage.setItem("groot_nexa_auth", "ok");
+        loginGate.classList.add("hidden");
+        playSfx('success');
+        enableNexaPhoneNotifications().catch(() => {});
+        const greet = getISTGreeting();
+        showToast(`${greet}! Nexa सक्रिय है ✓`);
+        speakNexa(`${greet}, मैं नेक्सा तैयार हूँ।`);
+      } else {
+        const err = document.getElementById("nxLoginErr");
+        err.textContent = "गलत ईमेल या पासवर्ड।";
+        err.style.display = "block";
+      }
+    });
+
+    function logoutNexa() { localStorage.removeItem("groot_nexa_auth"); loginGate.classList.remove("hidden"); }
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("groot_nexa_theme", t);
+      document.getElementById("themeToggleBtn").textContent = t === "light" ? "🌙" : "☀️";
+    }
+    function toggleTheme() { playSfx('click'); applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"); }
+    applyTheme(localStorage.getItem("groot_nexa_theme") || "dark");
+
+    // ORGANIZED MAIN TAB & SUB-PANE SWITCHING
+    function switchPane(paneId, btn) {
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const targetPane = document.getElementById(paneId);
+      if (targetPane) targetPane.classList.add("active");
+      const targetBtn = btn || document.getElementById(`tab_${paneId}`);
+      if (targetBtn) targetBtn.classList.add("active");
+    }
+
+    function switchSubPane(parentPaneId, subPaneId, btn) {
+      const parent = document.getElementById(parentPaneId);
+      if (!parent) return;
+      parent.querySelectorAll(".sub-pane").forEach(sp => sp.classList.remove("active"));
+      parent.querySelectorAll(".sub-tab-btn").forEach(sb => sb.classList.remove("active"));
+      const target = document.getElementById(subPaneId);
+      if (target) target.classList.add("active");
+      const targetBtn = btn || document.getElementById(`subbtn_${subPaneId}`);
+      if (targetBtn) targetBtn.classList.add("active");
+    }
+
+    // TTS ENGINE
+    const voicePicker = document.getElementById("voicePicker");
+    let cachedVoices = [];
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+      if (!cachedVoices.length) return;
+      const indian = cachedVoices.filter(v => v.lang.toLowerCase().includes("hi") || v.lang.toLowerCase().includes("in"));
+      const list = indian.length ? indian : cachedVoices;
+      voicePicker.innerHTML = list.map(v => `<option value="${esc(v.name)}" ${v.lang.toLowerCase().includes("hi") ? "selected" : ""}>${esc(v.name)}</option>`).join("");
+    }
+    if ("speechSynthesis" in window) { populateVoices(); window.speechSynthesis.onvoiceschanged = populateVoices; }
+
+    function toggleAutoVoice() {
+      playSfx('click'); autoVoiceOn = !autoVoiceOn;
+      document.getElementById("voiceMuteBtn").textContent = autoVoiceOn ? "🔊" : "🔇";
+      if (!autoVoiceOn) stopSpeech();
+    }
+    function stopSpeech() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); setCoreState("ready", "NEXA READY • लोगो दबाकर बोलें"); }
+    function replayLastReply() { playSfx('click'); speakNexa(lastNexaReplyText); }
+
+    function speakNexa(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = String(text || "").replace(/<[^>]*>/g, "").replace(/[*#_`~>•]/g, " ").replace(/https?:\/\/\S+/g, "").replace(/₹\s*(\d+)/g, "$1 रुपये").replace(/\s+/g, " ").trim();
+      if (!clean) return;
+      const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+      const chosen = voices.find(v => v.name === voicePicker.value) || voices.find(v => v.lang.toLowerCase().includes("hi")) || voices.find(v => v.lang.toLowerCase().includes("in")) || voices[0];
+      const utter = new SpeechSynthesisUtterance(clean);
+      if (chosen) utter.voice = chosen;
+      utter.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : "en-IN";
+      utter.rate = parseFloat(document.getElementById("voiceSpeed").value || "1.18");
+      utter.pitch = 1.04; utter.volume = 1.0;
+      utter.onstart = () => setCoreState("speaking", "🔊 NEXA SPEAKING...");
+      utter.onend = () => setCoreState("ready", "NEXA READY • लोगो दबाकर बोलें");
+      utter.onerror = () => setCoreState("ready", "NEXA READY • लोगो दबाकर बोलें");
+      window.speechSynthesis.speak(utter);
+    }
+
+    function testNexaVoiceover() { playSfx('success'); speakNexa(`${getISTGreeting()}, मेरी आवाज़ बिल्कुल साफ़ काम कर रही है।`); }
+    function speakExecutiveBriefing() {
+      playSfx('briefing');
+      const pendingTasks = nexaDB.tasks.filter(t => !t.done).length;
+      const rvAvail = (revalueDB.items || []).filter(i => i.status !== "sold").length;
+      const paidStores = (salesDB.stores || []).filter(s => s.isPaid).length;
+      const econ = computeBusinessEconomics();
+      const msg = `${getISTGreeting()}, लाइव ब्रीफ़िंग सुनिए। बिज़नेस इकोनॉमिक्स में इस महीने की सेल्स ${econ.sales} रुपये और कुल खर्च ${econ.fixed + econ.variable} रुपये है, जिसमें ${econ.fixedPaid + econ.varPaid} रुपये दिए जा चुके हैं और ${econ.fixedPending + econ.varPending} रुपये देना बाकी है। ग्रूट सेल्स पर ${(salesDB.stores || []).length} स्टोर्स हैं जिनमें ${paidStores} पेड हैं, रीवैल्यू पर ${rvAvail} सामान हैं और ${pendingTasks} पेंडिंग टास्क बाकी हैं।`;
+      renderNexaOutput(msg, [], "", null);
+      speakNexa(msg);
+    }
+
+    // SPEECH RECOGNITION
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null; let isListening = false; let manualStopped = false; let finalSpokenText = "";
+
+    function toggleNexaRecording() {
+      if (isListening) { manualStopped = true; if (recognition) recognition.stop(); return; }
+      if (!SpeechRec) { showToast("इस ब्राउज़र में लाइव स्पीच उपलब्ध नहीं है"); return; }
+      stopSpeech(); playSfx('micStart'); finalSpokenText = ""; manualStopped = false;
+      recognition = new SpeechRec(); recognition.lang = "hi-IN"; recognition.continuous = true; recognition.interimResults = true;
+      recognition.onstart = () => {
+        isListening = true; setCoreState("listening", "🔴 LISTENING • बोलिए (रोकने के लिए लोगो दबाएं)");
+        document.getElementById("liveTranscriptBox").classList.add("show");
+        document.getElementById("liveSpokenPreview").textContent = "सुन रही हूँ...";
+      };
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalSpokenText += t + " "; else interim += t;
+        }
+        document.getElementById("liveSpokenPreview").textContent = (finalSpokenText + interim).trim() || "सुन रही हूँ...";
+      };
+      recognition.onend = () => {
+        if (!manualStopped && isListening) { try { recognition.start(); } catch {} return; }
+        const captured = finalSpokenText.trim(); resetMicState();
+        if (captured) talkToNexa(captured);
+      };
+      recognition.onerror = () => { manualStopped = true; resetMicState(); };
+      try { recognition.start(); } catch {}
+    }
+
+    function abortRecording() { manualStopped = true; finalSpokenText = ""; if (recognition) try { recognition.stop(); } catch {} resetMicState(); }
+    function resetMicState() {
+      isListening = false; document.getElementById("liveTranscriptBox").classList.remove("show");
+      setCoreState("ready", "NEXA READY • लोगो दबाकर बोलें");
+    }
+
+    // CONTEXT ROUTING
+    function isDeepAuditQuery(text) {
+      const q = String(text || "").toLowerCase();
+      return /(google|task|tasks|calendar|रिमाइंडर|reminder|मीटिंग|meeting|अलार्म|alarm|ev|ईवी|scooty|स्कूटी|test ride|टेस्ट राइड|इकोनॉमिक्स|economics|cfo|ब्रेक|break|प्रॉफ़िट|profit|उधार|credit|खर्च|fixed|variable|फाइनेंस|finance|दे दिया|बाकी|रिमूव|remove|clear|पैनल|स्टेटस|चेक करो|ऑडिट|लीडर|पार्टनर|लीड्स रिपोर्ट|कैलकुलेशन|स्ट्रैटेजी|विज़िट|दूध|पानी|बिजली|रेंट|किराया|चाय|बाइक|मैनेजर|घर का हिसाब|स्टोर|पिन|ट्रायल|ग्रेट सेल्स|groot sales|store|pin|trial|revalue|रीवैल्यू|सामान|विक्रेता|कस्टमर|बिक गया|sold|doodh|pani|paani|rent|milk|water|electricity|light|manager|balance|audit|panel|status|report|strategy|visit)/.test(q);
+    }
+
+    function normalizeFinanceRow(item) {
+      const amt = Number(item.amount || 0);
+      const flow = String(item.flow || "").toLowerCase();
+      const econType = String(item.econType || item.type || (flow === "income" ? "sales" : (flow === "credit_in" ? "receivable" : (flow === "credit_out" ? "payable" : "variable")))).toLowerCase();
+      const settled = Boolean(item.settled || item.status === "settled" || item.status === "paid");
+      const paidAmt = settled ? amt : Math.min(amt, Math.max(0, Number(item.paidAmount || 0)));
+      const remainingAmt = Math.max(0, amt - paidAmt);
+      return { ...item, amt, flow, econType, settled, paidAmt, remainingAmt };
+    }
+
+    function computeBusinessEconomics(monthFilter = "") {
+      const targetMonth = monthFilter || getTodayISODate().slice(0, 7);
+      let sales = 0, salesCount = 0;
+      let fixed = 0, fixedPaid = 0, fixedPending = 0;
+      let variable = 0, varPaid = 0, varPending = 0;
+      let receivable = 0, payable = 0;
+
+      (nexaDB.finance || []).forEach(raw => {
+        if (!raw) return;
+        const item = normalizeFinanceRow(raw);
+        const entryDate = String(item.date || "").slice(0, 10);
+        const inMonth = !monthFilter || !entryDate || entryDate.startsWith(targetMonth);
+
+        if (item.flow === "credit_in" || item.econType === "receivable") {
+          if (!item.settled) receivable += item.remainingAmt;
+        } else if (item.flow === "credit_out" || item.econType === "payable") {
+          if (!item.settled) payable += item.remainingAmt;
+        } else if (item.flow === "income" || item.econType === "sales") {
+          if (inMonth) { sales += item.amt; salesCount++; }
+        } else if (item.flow === "expense" || item.econType === "fixed" || item.econType === "variable") {
+          if (inMonth) {
+            const isFix = item.econType === "fixed" || /rent|wifi|internet|electricity|bijli|salary|subscription|emi|office|chai|tea|चाय|पानी|रेंट|लाइट/i.test(`${item.category || ""} ${item.title || ""} ${item.detail || ""}`);
+            if (isFix) {
+              fixed += item.amt;
+              fixedPaid += item.paidAmt;
+              fixedPending += item.remainingAmt;
+            } else {
+              variable += item.amt;
+              varPaid += item.paidAmt;
+              varPending += item.remainingAmt;
+            }
+          }
+        }
+      });
+
+      const netProfit = sales - (fixed + variable);
+      const grossContribution = sales - variable;
+      const breakEvenGap = Math.max(0, fixed - grossContribution);
+      return { sales, salesCount, fixed, fixedPaid, fixedPending, variable, varPaid, varPending, netProfit, breakEvenGap, receivable, payable, targetMonth };
+    }
+
+    function computeManagerTotals() {
+      let milk = 0, water = 0, elec = 0, rent = 0, paid = 0;
+      const byUser = {};
+      (managerDB.entries || []).forEach(item => {
+        const amt = Number(item.amount || item.cost || item.price || 0);
+        const cat = String(item.cat || item.category || item.type || item.title || "").toLowerCase();
+        const user = item.updatedBy || item.user || item.by || "Anand Kaul";
+        byUser[user] = (byUser[user] || 0) + amt;
+
+        if (cat.includes("milk") || cat.includes("doodh") || cat.includes("दूध")) milk += amt;
+        else if (cat.includes("water") || cat.includes("pani") || cat.includes("paani") || cat.includes("पानी")) water += amt;
+        else if (cat.includes("light") || cat.includes("elec") || cat.includes("bijli") || cat.includes("बिजली")) elec += amt;
+        else if (cat.includes("rent") || cat.includes("kiraya") || cat.includes("रेंट") || cat.includes("किराया")) rent += amt;
+        else if (cat.includes("pay") || cat.includes("paid") || cat.includes("जमा")) paid += amt;
+      });
+      return { milk, water, elec, rent, paid, byUser, total: milk + water + elec + rent };
+    }
+
+    function buildManagerSummary() {
+      const list = managerDB.entries || [];
+      if (!list.length) return "[Groot Manager — घर का हिसाब]: अभी कोई एंट्री दर्ज नहीं है।";
+      const m = computeManagerTotals();
+      const userLine = Object.entries(m.byUser).map(([u, v]) => `${u}: ₹${v}`).join(", ");
+      const recent = list.slice(0, 10).map(e => `- [${e.date || e.time || ""}] ${(e.cat || e.category || "Entry").toUpperCase()}: ₹${e.amount || 0} (${e.note || e.title || ""}) — ${e.updatedBy || e.user || "Anand Kaul"}`).join("\n");
+      return `[Groot Manager — घर का हिसाब]:
+- दूध: ₹${m.milk} | पानी: ₹${m.water} | बिजली: ₹${m.elec} | रेंट: ₹${m.rent} | कुल खर्च: ₹${m.total} | जमा: ₹${m.paid}
+- यूज़र-वाइज़ टोटल: ${userLine}
+- हालिया एंट्रीज़:\n${recent}`;
+    }
+
+    function buildContactsDirectoryText() {
+      const merged = [];
+      const seen = new Set();
+      (nexaDB.contacts || []).forEach(c => {
+        const key = String(c.name || "").toLowerCase() + "_" + String(c.phone || "");
+        if (!seen.has(key) && c.phone) { seen.add(key); merged.push(`${c.name}: ${c.phone}${c.note ? ` (${c.note})` : ""}`); }
+      });
+      (evDB.dealers || []).forEach(d => {
+        if (d.phone && d.businessName) merged.push(`${d.businessName} [EV Dealer]: ${d.phone}`);
+      });
+      (salesDB.stores || []).forEach(s => {
+        if (s.phone && s.ownerName) merged.push(`${s.ownerName} [Store: ${s.businessName}]: ${s.phone}`);
+      });
+      (nexaDB.visits || []).forEach(v => {
+        if (v.phone && v.phone !== "-") merged.push(`${v.name} [Client]: ${v.phone}`);
+      });
+      return merged.length ? `[सेव्ड कॉन्टैक्ट बुक (WhatsApp के लिए)]:\n${merged.slice(0, 50).join("\n")}` : "";
+    }
+
+    function buildSmartContextSnapshot(deepMode = false) {
+      const econ = computeBusinessEconomics();
+      const allFinanceWithIds = (nexaDB.finance || []).slice(0, 25).map(raw => {
+        const f = normalizeFinanceRow(raw);
+        return `- [ID:${f.id}] (${f.econType.toUpperCase()}) ${f.title}${f.name ? ` [${f.name}]` : ""}: कुल ₹${f.amt} | दे दिया (Paid): ₹${f.paidAmt} | बाकी (Remaining): ₹${f.remainingAmt} | तारीख: ${f.date || "-"}`;
+      }).join("\n");
+
+      const allTasksWithIds = nexaDB.tasks.slice(0, 15).map(t => `- [ID:${t.id}] (${t.done ? "DONE" : "PENDING"}) ${t.title}${t.dueAt ? ` [अलर्ट:${t.dueAt}]` : ""}`).join("\n");
+      const openIssuesWithIds = nexaDB.issues.filter(i => i.status !== "Resolved").slice(0, 10).map(i => `- [ID:${i.id}] [${i.project}] ${i.title}`).join("\n");
+      const leadsWithIds = nexaDB.leads.slice(0, 12).map(l => `- [ID:${l.id}] (${l.temp}) ${l.name}: ${l.detail}`).join("\n");
+      const strategyLines = nexaDB.strategy.slice(0, 10).map(s => `- ${s.title}: ${s.detail}`).join("\n");
+      const contactsTxt = buildContactsDirectoryText();
+
+      let ctx = `कोअर्डिनेशन सारांश: मासिक Sales ₹${econ.sales} | Fixed ₹${econ.fixed} (Paid ₹${econ.fixedPaid}, बाकी ₹${econ.fixedPending}) | Variable ₹${econ.variable} (Paid ₹${econ.varPaid}, बाकी ₹${econ.varPending}) | Net Profit ₹${econ.netProfit} | उधार लेना है ₹${econ.receivable} | देना बाकी ₹${econ.payable}`;
+      if (rollingSummary) ctx += `\n[पिछली बातचीत का सारांश]: ${rollingSummary}`;
+      if (strategyLines) ctx += `\n[सेव्ड स्ट्रैटेजी व प्लानिंग]:\n${strategyLines}`;
+      if (allFinanceWithIds) ctx += `\n[Business Economics & Finance डेटाबेस की सभी एंट्रीज़ (ID, Paid व बाकी राशि सहित)]:\n${allFinanceWithIds}`;
+      if (contactsTxt) ctx += `\n${contactsTxt}`;
+      if (allTasksWithIds) ctx += `\n[टास्क लिस्ट]:\n${allTasksWithIds}`;
+      if (openIssuesWithIds) ctx += `\n[ओपन इश्यूज़]:\n${openIssuesWithIds}`;
+      if (leadsWithIds) ctx += `\n[लीड्स लिस्ट]:\n${leadsWithIds}`;
+
+      if (!deepMode) return ctx;
+      return `${ctx}\n${buildManagerSummary()}`;
+    }
+
+    function normalizeIndianPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length === 10) return "91" + digits;
+      if (digits.length === 11 && digits.startsWith("0")) return "91" + digits.slice(1);
+      return digits;
+    }
+
+    function findContactPhoneByName(name) {
+      if (!name) return "";
+      const needle = String(name).toLowerCase().trim();
+      const cMatch = (nexaDB.contacts || []).find(c => String(c.name || "").toLowerCase().includes(needle));
+      if (cMatch && cMatch.phone) return cMatch.phone;
+      const evMatch = (evDB.dealers || []).find(d => String(d.businessName || "").toLowerCase().includes(needle));
+      if (evMatch && evMatch.phone) return evMatch.phone;
+      const stMatch = (salesDB.stores || []).find(s => String(s.ownerName || s.businessName || "").toLowerCase().includes(needle));
+      if (stMatch && stMatch.phone) return stMatch.phone;
+      const vMatch = (nexaDB.visits || []).find(v => String(v.name || "").toLowerCase().includes(needle));
+      if (vMatch && vMatch.phone && vMatch.phone !== "-") return vMatch.phone;
+      return "";
+    }
+
+    function renderNexaOutput(text, autoTags = [], userEcho = "", waDraft = null) {
+      lastNexaReplyText = text;
+      const out = document.getElementById("nexaLiveOutput");
+      const tagsBox = document.getElementById("nexaAutoTags");
+      const waBox = document.getElementById("nexaWhatsAppBox");
+
+      out.innerHTML = (userEcho ? `<div style="font-size:11.5px; color:var(--muted); margin-bottom:5px;">आपने कहा: <em>"${esc(userEcho)}"</em></div>` : "") + `<div>${formatRichText(text)}</div>`;
+      tagsBox.innerHTML = autoTags.map(t => {
+        const isWarn = String(t).includes("⚠️") || String(t).includes("Duplicate");
+        return `<span class="auto-feed-tag ${isWarn ? "warn" : ""}">${isWarn ? "" : "✓ "}${esc(t)}</span>`;
+      }).join("");
+
+      if (waDraft && waDraft.message) {
+        const cleanNum = normalizeIndianPhone(waDraft.phone);
+        const encodedMsg = encodeURIComponent(waDraft.message);
+        const waUrl = cleanNum ? `https://wa.me/${cleanNum}?text=${encodedMsg}` : `https://api.whatsapp.com/send?text=${encodedMsg}`;
+        const targetLabel = waDraft.name ? `${esc(waDraft.name)} (${esc(waDraft.phone || "नंबर चुनें")})` : "WhatsApp पर भेजें";
+        waBox.innerHTML = `
+          <div class="wa-draft-box">
+            <div style="font-size:11.5px; font-weight:800; color:#25D366;">📲 तैयार WhatsApp ड्राफ़्ट (${targetLabel}):</div>
+            <div style="font-size:12.5px; color:var(--text); background:var(--input-bg); padding:8px 10px; border-radius:10px; border:1px solid var(--border-soft);">${formatRichText(waDraft.message)}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-wa btn-sm" onclick="playSfx('success')">📲 Send on WhatsApp →</a>
+              <button type="button" class="btn btn-soft btn-sm" onclick="copyWaDraftText(${JSON.stringify(waDraft.message)})">📋 मैसेज कॉपी</button>
+            </div>
+          </div>`;
+      } else {
+        waBox.innerHTML = "";
+      }
+
+      if (autoTags.length > 0 || waDraft) playSfx('success');
+    }
+
+    function copyWaDraftText(txt) {
+      navigator.clipboard?.writeText(txt).then(() => showToast("WhatsApp मैसेज कॉपी हो गया ✓")).catch(() => {});
+    }
+
+    // HELPER: NORMALIZE TITLE FOR DUPLICATE CHECK
+    function normFinanceTitle(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z0-9\u0900-\u097F]+/g, " ").trim();
+    }
+
+    // FULL TWO-WAY MASTER CONTROL ENGINE (<NEXA_ACTION>) WITH ACCURACY GUARD
+    async function executeNexaAutoActions(actionsArray) {
+      const badges = [];
+      let waDraftResult = null;
+      let dbChanged = false;
+      const nowStr = new Date().toLocaleString("hi-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      const todayIso = getTodayISODate();
+
+      for (const act of actionsArray) {
+        const sec = String(act.section || "").toLowerCase().trim();
+        const op = String(act.op || "create").toLowerCase().trim();
+        const targetId = String(act.id || "").trim();
+
+        if (sec === "instructions" || sec === "brain") continue;
+
+        // GOOGLE TASKS & GOOGLE CALENDAR (Handled Server-Side by worker.js to avoid double-create)
+        if (op.startsWith("google_") || sec === "google") {
+          badges.push(op === "google_calendar_create" ? "📅 Google Calendar Updated" : (op === "google_task_done" ? "Google Task Done" : "📋 Google Task Added"));
+          continue;
+        }
+
+        // CLEAR / RESET FINANCE DATA
+        if (op === "clear_finance") {
+          const targetMonth = String(act.date || "").slice(0, 7);
+          if (targetMonth && targetMonth.length === 7) {
+            const toDelete = (nexaDB.finance || []).filter(f => String(f.date || "").startsWith(targetMonth));
+            for (const item of toDelete) {
+              await fetch(`${NEXA_NODE}/finance/${item.id}.json`, { method: "DELETE" });
+            }
+          } else {
+            await fetch(`${NEXA_NODE}/finance.json`, { method: "DELETE" });
+          }
+          nexaDB.finance = [];
+          dbChanged = true;
+          badges.push("Old Finance Cleared");
+          continue;
+        }
+
+        // UPDATE EXISTING FINANCE ENTRY (WITH OVER-PAYMENT GUARD)
+        if (op === "update_finance" || op === "settle_credit") {
+          let matchedFin = targetId ? nexaDB.finance.find(f => f.id === targetId) : null;
+          if (!matchedFin && (act.title || act.name)) {
+            const needle = normFinanceTitle(act.title || act.name);
+            matchedFin = nexaDB.finance.find(f => normFinanceTitle(`${f.title || ""} ${f.name || ""}`).includes(needle));
+          }
+          if (matchedFin) {
+            const norm = normalizeFinanceRow(matchedFin);
+            const newTotal = act.amount && op === "update_finance" && act.paidAmount === undefined && act.status !== "settled" && act.status !== "paid"
+              ? Number(act.amount)
+              : norm.amt;
+            let newPaid = norm.paidAmt;
+            if (op === "settle_credit" || act.status === "settled" || act.status === "paid") {
+              newPaid = newTotal;
+            } else if (act.paidAmount !== undefined) {
+              const incomingPay = Number(act.paidAmount || 0);
+              if (norm.settled) {
+                badges.push(`⚠️ पहले से चुकता: ${matchedFin.title}`);
+                continue;
+              }
+              if (incomingPay > norm.remainingAmt) {
+                badges.push(`⚠️ ज़्यादा पेमेंट रोका गया (बाकी ₹${norm.remainingAmt})`);
+                continue;
+              }
+              newPaid = Math.min(newTotal, norm.paidAmt + incomingPay);
+            }
+            const isSettled = newPaid >= newTotal && newTotal > 0;
+            const patchObj = {
+              amount: newTotal,
+              paidAmount: newPaid,
+              settled: isSettled,
+              status: isSettled ? "settled" : "pending",
+              date: act.date || matchedFin.date || todayIso
+            };
+            if (act.title) patchObj.title = act.title;
+            await fetch(`${NEXA_NODE}/finance/${matchedFin.id}.json`, {
+              method: "PATCH",
+              body: JSON.stringify(patchObj)
+            });
+            dbChanged = true;
+            badges.push(`Updated: ${patchObj.title || matchedFin.title} (Paid ₹${newPaid}/₹${newTotal})`);
+          }
+          continue;
+        }
+
+        // EV SHOWROOM PANEL MASTER CONTROL
+        if (op.startsWith("ev_") || sec === "ev_panel") {
+          badges.push(`EV Panel (${op.replace("ev_", "").toUpperCase()})`);
+          continue;
+        }
+
+        // GROOT SALES MASTER BOSS ACTIONS
+        if (op.startsWith("sales_") || sec === "sales") {
+          badges.push(`Groot Sales (${op.replace("sales_", "").toUpperCase()})`);
+          continue;
+        }
+
+        if (op.startsWith("revalue_") || sec === "revalue") {
+          badges.push(`Revalue (${op.replace("revalue_", "").toUpperCase()})`);
+          continue;
+        }
+
+        if (op === "whatsapp_draft" || sec === "whatsapp") {
+          const resolvedPhone = act.phone || findContactPhoneByName(act.name);
+          waDraftResult = { name: act.name || "", phone: resolvedPhone, message: act.detail || act.title || "" };
+          badges.push(`WhatsApp Ready (${act.name || "Draft"})`);
+          continue;
+        }
+
+        if (op === "complete_task" || op === "reopen_task") {
+          const isDone = op === "complete_task";
+          let matchedTask = targetId ? nexaDB.tasks.find(t => t.id === targetId) : null;
+          if (!matchedTask && act.title) {
+            const needle = String(act.title).toLowerCase();
+            matchedTask = nexaDB.tasks.find(t => String(t.title || "").toLowerCase().includes(needle));
+          }
+          if (matchedTask) {
+            await fetch(`${NEXA_NODE}/tasks/${matchedTask.id}.json`, { method: "PATCH", body: JSON.stringify({ done: isDone }) });
+            dbChanged = true;
+            badges.push(isDone ? `Task Closed: ${matchedTask.title}` : `Task Reopened: ${matchedTask.title}`);
+          }
+          continue;
+        }
+
+        if (op === "resolve_issue") {
+          let matchedIssue = targetId ? nexaDB.issues.find(i => i.id === targetId) : null;
+          if (!matchedIssue && act.title) {
+            const needle = String(act.title).toLowerCase();
+            matchedIssue = nexaDB.issues.find(i => String(i.title || "").toLowerCase().includes(needle));
+          }
+          if (matchedIssue) {
+            await fetch(`${NEXA_NODE}/issues/${matchedIssue.id}.json`, { method: "PATCH", body: JSON.stringify({ status: "Resolved" }) });
+            dbChanged = true;
+            badges.push(`Issue Resolved: ${matchedIssue.title}`);
+          }
+          continue;
+        }
+
+        if (op === "update_lead") {
+          let matchedLead = targetId ? nexaDB.leads.find(l => l.id === targetId) : null;
+          if (!matchedLead && (act.name || act.title)) {
+            const needle = String(act.name || act.title).toLowerCase();
+            matchedLead = nexaDB.leads.find(l => String(l.name || "").toLowerCase().includes(needle));
+          }
+          if (matchedLead) {
+            const patchObj = {};
+            if (act.temp) patchObj.temp = act.temp;
+            if (act.detail) patchObj.detail = act.detail;
+            await fetch(`${NEXA_NODE}/leads/${matchedLead.id}.json`, { method: "PATCH", body: JSON.stringify(patchObj) });
+            dbChanged = true;
+            badges.push(`Lead Updated (${matchedLead.name})`);
+          }
+          continue;
+        }
+
+        if (op === "delete_item" && ["tasks", "leads", "finance", "issues", "strategy", "visits", "contacts"].includes(sec)) {
+          let delId = targetId;
+          if (!delId && (act.title || act.name)) {
+            const needle = String(act.title || act.name).toLowerCase();
+            const found = (nexaDB[sec] || []).find(item => String(item.title || item.name || "").toLowerCase().includes(needle));
+            if (found) delId = found.id;
+          }
+          if (delId) {
+            await fetch(`${NEXA_NODE}/${sec}/${delId}.json`, { method: "DELETE" });
+            dbChanged = true;
+            badges.push(`Deleted (${sec})`);
+          }
+          continue;
+        }
+
+        if (op === "ui_control" || sec === "ui") {
+          const cmd = String(act.uiAction || act.title || "").toLowerCase();
+          if (cmd.includes("ev")) { switchPane("panePanels"); switchSubPane("panePanels", "subEVPanel"); }
+          else if (cmd.includes("sales") || cmd.includes("store")) { switchPane("panePanels"); switchSubPane("panePanels", "subSalesPanel"); }
+          else if (cmd.includes("revalue")) { switchPane("panePanels"); switchSubPane("panePanels", "subRevaluePanel"); }
+          else if (cmd.includes("panel")) switchPane("panePanels");
+          else if (cmd.includes("manager") || cmd.includes("doodh") || cmd.includes("milk")) switchPane("paneManager");
+          else if (cmd.includes("contact") || cmd.includes("whatsapp")) switchPane("paneContacts");
+          else if (cmd.includes("visit")) { switchPane("paneCompany"); switchSubPane("paneCompany", "subVisits"); }
+          else if (cmd.includes("lead")) { switchPane("paneCompany"); switchSubPane("paneCompany", "subLeads"); }
+          else if (cmd.includes("task") || cmd.includes("issue") || cmd.includes("ops")) { switchPane("paneCompany"); switchSubPane("paneCompany", "subOps"); }
+          else if (cmd.includes("finance") || cmd.includes("econ")) switchPane("paneFinance");
+          else if (cmd.includes("strategy")) { switchPane("paneBrain"); switchSubPane("paneBrain", "subStrategyVoice"); }
+          else if (cmd.includes("light")) applyTheme("light");
+          else if (cmd.includes("dark")) applyTheme("dark");
+          else if (cmd.includes("sync")) await syncAllPanels(true);
+          badges.push(`Panel Control (${cmd})`);
+          continue;
+        }
+
+        if (sec === "manager") {
+          const rawCat = String(act.category || act.title || "milk").toLowerCase();
+          const catSlug = rawCat.includes("elec") || rawCat.includes("bijli") ? "light" : rawCat;
+          await fetch(PROXY_WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "groot_manager",
+              method: "POST",
+              payload: { id: Date.now(), cat: catSlug, amount: Number(act.amount) || 0, note: act.detail || act.title || "", subNote: "", type: "bill", updatedBy: act.user || "Anand Kaul", date: todayIso }
+            })
+          });
+          dbChanged = true;
+          badges.push(`Manager (${catSlug.toUpperCase()} ₹${act.amount || 0})`);
+        } else if (sec === "contacts") {
+          await fetch(`${NEXA_NODE}/contacts.json`, { method: "POST", body: JSON.stringify({ name: act.name || act.title || "Contact", phone: act.phone || "", note: act.detail || "", ts: Date.now() }) });
+          dbChanged = true;
+          badges.push(`Contact (${act.name || "Saved"})`);
+        } else if (sec === "leads") {
+          await fetch(`${NEXA_NODE}/leads.json`, { method: "POST", body: JSON.stringify({ name: act.name || act.title || "नई लीड", temp: act.temp || "Warm", project: act.project || "General", detail: act.detail || "", time: nowStr, ts: Date.now() }) });
+          dbChanged = true;
+          badges.push(`Lead (${act.temp || "Warm"})`);
+        } else if (sec === "finance") {
+          const flowVal = act.flow || (act.econType === "sales" ? "income" : (act.econType === "receivable" ? "credit_in" : (act.econType === "payable" ? "credit_out" : "expense")));
+          const econVal = act.econType || (flowVal === "income" ? "sales" : (flowVal === "credit_in" ? "receivable" : (flowVal === "credit_out" ? "payable" : "variable")));
+          const totalAmt = Number(act.amount) || 0;
+          const paidAmt = act.status === "paid" || act.status === "settled" ? totalAmt : Math.min(totalAmt, Math.max(0, Number(act.paidAmount || 0)));
+          const isSettled = paidAmt >= totalAmt && totalAmt > 0;
+          const titleClean = act.title || act.detail || "एंट्री";
+          const entryDate = act.date || todayIso;
+          const entryMonth = String(entryDate).slice(0, 7);
+          const normTitle = normFinanceTitle(titleClean);
+
+          // STRICT DUPLICATE GUARD FOR ALL TYPES (FIXED, VARIABLE, PAYABLE, RECEIVABLE, SALES)
+          const dupExisting = (nexaDB.finance || []).find(f => {
+            const fNorm = normalizeFinanceRow(f);
+            const fDate = String(f.date || "").slice(0, 10);
+            const sameMonthOrDay = (econVal === "fixed" || econVal === "variable")
+              ? fDate.startsWith(entryMonth)
+              : fDate === entryDate;
+            return sameMonthOrDay && fNorm.econType === econVal && normFinanceTitle(f.title) === normTitle && (econVal === "fixed" || fNorm.amt === totalAmt);
+          });
+
+          if (dupExisting) {
+            badges.push(`⚠️ Duplicate Blocked: ${titleClean} (₹${totalAmt})`);
+            showToast(`⚠️ "${titleClean}" पहले से दर्ज है — डुप्लीकेट रोका गया`);
+          } else {
+            await fetch(`${NEXA_NODE}/finance.json`, {
+              method: "POST",
+              body: JSON.stringify({ flow: flowVal, econType: econVal, amount: totalAmt, paidAmount: paidAmt, title: titleClean, name: act.name || "", project: act.project || "Groot Media", date: entryDate, dueDate: act.dueDate || "", settled: isSettled, status: isSettled ? "settled" : "pending", time: nowStr, ts: Date.now() })
+            });
+            dbChanged = true;
+            badges.push(`Economics (${econVal.toUpperCase()} ₹${totalAmt})`);
+          }
+        } else if (sec === "tasks") {
+          await fetch(`${NEXA_NODE}/tasks.json`, { method: "POST", body: JSON.stringify({ title: act.title || act.detail || "नया टास्क", dueAt: act.dueAt || "", alerted: false, done: false, time: nowStr, ts: Date.now() }) });
+          dbChanged = true;
+          badges.push(act.dueAt ? `Task (${act.dueAt})` : "Task");
+        } else if (sec === "issues") {
+          await fetch(`${NEXA_NODE}/issues.json`, { method: "POST", body: JSON.stringify({ project: act.project || "General", title: act.title || act.detail || "इश्यू", status: "Open", time: nowStr, ts: Date.now() }) });
+          playSfx('alert');
+          dbChanged = true;
+          badges.push("Issue Logged");
+        } else if (sec === "strategy") {
+          await fetch(`${NEXA_NODE}/strategy.json`, { method: "POST", body: JSON.stringify({ title: act.title || "स्ट्रैटेजी", detail: act.detail || "", time: nowStr, ts: Date.now() }) });
+          dbChanged = true;
+          badges.push("Strategy");
+        } else if (sec === "visits") {
+          await fetch(`${NEXA_NODE}/visits.json`, {
+            method: "POST",
+            body: JSON.stringify({ name: act.name || act.title || "क्लाइंट", phone: act.phone || "-", address: act.address || "-", service: act.service || act.project || "General", notes: act.detail || act.notes || "", followup: act.dueAt || "", time: nowStr, ts: Date.now() })
+          });
+          dbChanged = true;
+          badges.push(`Client Visit (${act.name || "Saved"})`);
+        }
+      }
+
+      if (dbChanged) await syncAllPanels(false);
+      return { badges, waDraftResult };
+    }
+async function updateRollingSummaryInFirebase() {
+      if (chatMemory.length < 6) return;
+      const older = chatMemory.slice(0, 2).map(m => `${m.role === "user" ? "आनंद्द" : "Nexa"}: ${m.parts[0].text}`).join(" | ");
+      rollingSummary = (rollingSummary ? rollingSummary + " ; " : "") + older;
+      if (rollingSummary.length > 700) rollingSummary = rollingSummary.slice(-700);
+      chatMemory = chatMemory.slice(2);
+      await fetch(`${NEXA_NODE}/rollingSummary.json`, { method: "PUT", body: JSON.stringify(rollingSummary) });
+      document.getElementById("rollingSummaryView").textContent = rollingSummary;
+    }
+
+    async function clearSmartSession() {
+      playSfx('click');
+      chatMemory = [];
+      rollingSummary = "";
+      await fetch(`${NEXA_NODE}/rollingSummary.json`, { method: "PUT", body: JSON.stringify("") });
+      document.getElementById("rollingSummaryView").textContent = "चैट समरी रीसेट कर दी गई है।";
+      showToast("नई स्मार्ट सेशन समरी शुरू ✓");
+    }
+
+    async function talkToNexa(userText) {
+      const deepMode = isDeepAuditQuery(userText);
+      setCoreState("thinking", deepMode ? "🔍 डीप सिस्टम स्कैन..." : "⚡ प्रोसेसिंग...");
+      renderNexaOutput(deepMode ? "Google Tasks/Calendar, Business Economics और आपके पैनल्स की जाँच हो रही है..." : "जवाब तैयार हो रहा है...", [], userText, null);
+
+      const recentContents = [...chatMemory.slice(-4), { role: "user", parts: [{ text: userText }] }];
+      const activeInstructions = nexaDB.instructions.filter(i => i.active !== false).map(i => `[${i.title}]: ${i.body}`).join("\n");
+
+      try {
+        const res = await fetch(PROXY_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            app: "nexa",
+            model: "gemini-3.5-flash-lite",
+            deepMode,
+            liveStats: buildSmartContextSnapshot(deepMode),
+            customInstructions: activeInstructions,
+            contents: recentContents
+          })
+        });
+        const data = await res.json();
+
+        const extracted = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("").trim();
+        if (!extracted) {
+          const apiErr = data?.error?.message || `HTTP ${res.status}`;
+          throw new Error(apiErr);
+        }
+
+        let rawReply = extracted;
+        let autoBadges = [];
+        let waDraft = null;
+        const match = rawReply.match(/<NEXA_ACTION>([\s\S]*?)<\/NEXA_ACTION>/);
+        if (match && match[1]) {
+          try {
+            const parsed = JSON.parse(match[1].trim());
+            if (Array.isArray(parsed)) {
+              const execRes = await executeNexaAutoActions(parsed);
+              autoBadges = execRes.badges;
+              waDraft = execRes.waDraftResult;
+            }
+          } catch (jsonErr) {
+            autoBadges.push("⚠️ Action JSON एरर — दोबारा बोलें");
+          }
+          rawReply = rawReply.replace(/<NEXA_ACTION>[\s\S]*?<\/NEXA_ACTION>/g, "").trim();
+        }
+
+        chatMemory.push({ role: "user", parts: [{ text: userText }] });
+        chatMemory.push({ role: "model", parts: [{ text: rawReply }] });
+        updateRollingSummaryInFirebase().catch(() => {});
+
+        renderNexaOutput(rawReply, autoBadges, userText, waDraft);
+        if (autoVoiceOn) speakNexa(rawReply); else setCoreState("ready", "NEXA READY • लोगो दबाकर बोलें");
+      } catch (err) {
+        setCoreState("ready", "NEXA READY • लोगो दबाकर बोलें");
+        playSfx('alert');
+        renderNexaOutput(`कनेक्शन एरर (${err.message}) — कृपया Cloudflare Worker या इंटरनेट जांचें।`, [], userText, null);
+      }
+    }
+
+    function quickPrompt(txt) { playSfx('click'); talkToNexa(txt); }
+    function sendNexaText() {
+      playSfx('click');
+      const inp = document.getElementById("nexaTextInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      talkToNexa(val);
+    }
+    document.getElementById("nexaTextInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendNexaText(); } });
+
+    // TASK DATE-TIME DIRECT PHONE NOTIFICATION WATCHER
+    setInterval(async () => {
+      const nowMs = Date.now();
+      for (const task of nexaDB.tasks) {
+        if (!task.done && task.dueAt && !task.alerted) {
+          const dueMs = new Date(task.dueAt).getTime();
+          if (!isNaN(dueMs) && nowMs >= dueMs) {
+            task.alerted = true;
+            playSfx('alert');
+            const alertMsg = `⏰ रिमाइंडर अलर्ट: "${task.title}" का समय हो गया है!`;
+            showToast(alertMsg);
+            renderNexaOutput(alertMsg, ["Phone Task Alert"], "", null);
+            sendNexaPhoneAlert("⚡ Nexa Task Reminder", `${task.title} (${task.dueAt})`);
+            if (autoVoiceOn) speakNexa(`आनंद्द जी, आपके शेड्यूल टास्क ${task.title} का समय हो गया है।`);
+            await fetch(`${NEXA_NODE}/tasks/${task.id}.json`, { method: "PATCH", body: JSON.stringify({ alerted: true }) }).catch(() => {});
+            renderAllViews();
+          }
+        }
+      }
+    }, 25000);
+
+    let initialBriefingDone = false;
+
+    // SYNC ALL PANELS
+    async function syncAllPanels(notify = false) {
+      try {
+        const [cfgRes, logsRes, salesStoresRes, salesPartnersRes, nexaRes, mgrRes, rvRes, evDealersRes, evQueueRes] = await Promise.all([
+          fetch(`${FIREBASE_DB_URL}/groot_ai_config.json?t=${Date.now()}`),
+          fetch(`${FIREBASE_DB_URL}/groot_ai_analytics/logs.json?t=${Date.now()}`),
+          fetch(`${GROOT_SALES_DB_URL}/groot_sales_stores.json?t=${Date.now()}`),
+          fetch(`${GROOT_SALES_DB_URL}/groot_sales_partners.json?t=${Date.now()}`),
+          fetch(`${NEXA_NODE}.json?t=${Date.now()}`),
+          fetch(PROXY_WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "groot_manager" })
+          }),
+          fetch(PROXY_WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "revalue_sync" })
+          }),
+          fetch(`${EV_PANEL_DB_URL}/dealers.json?t=${Date.now()}`),
+          fetch(`${EV_PANEL_DB_URL}/nexa_sync_queue.json?t=${Date.now()}`)
+        ]);
+
+        const cfg = (cfgRes.ok ? await cfgRes.json() : null) || {};
+        const logs = logsRes.ok ? toList(await logsRes.json()) : [];
+        const rawStores = (salesStoresRes.ok ? await salesStoresRes.json() : null) || {};
+        const rawPartners = (salesPartnersRes.ok ? await salesPartnersRes.json() : null) || {};
+        const nx = (nexaRes.ok ? await nexaRes.json() : null) || {};
+        const mgr = (mgrRes.ok ? await mgrRes.json() : null) || {};
+        const rv = (rvRes.ok ? await rvRes.json() : null) || {};
+        const rawEvDealers = (evDealersRes.ok ? await evDealersRes.json() : null) || {};
+        const rawEvQueue = (evQueueRes.ok ? await evQueueRes.json() : null) || {};
+
+        evDB.dealers = Object.entries(rawEvDealers).map(([dealerId, node]) => {
+          const prof = node?.profile || {};
+          const scooters = Array.isArray(node?.scooters) ? node.scooters.filter(Boolean) : toList(node?.scooters);
+          const leads = toList(node?.leads).reverse();
+          return {
+            dealerId,
+            pin: node?.pin || "1234",
+            businessName: prof.businessName || dealerId,
+            phone: prof.phoneDisplay || prof.phone || "-",
+            address: prof.address || "-",
+            offerText: prof.offerText || "",
+            themePreset: prof.theme?.preset || "emerald_obsidian",
+            scootersCount: scooters.length,
+            leadsCount: leads.length,
+            leads
+          };
+        });
+
+        const evSupp = [];
+        Object.entries(rawEvQueue).forEach(([dId, events]) => {
+          toList(events).forEach(ev => {
+            if (ev && ev.eventType === "DEALER_MARKETING_OR_SUPPORT_REQUEST" && ev.requestMessage) {
+              evSupp.push({ dealerId: dId, businessName: ev.businessName || dId, msg: ev.requestMessage, ts: ev.timestamp || "" });
+            }
+          });
+        });
+        evDB.supportRequests = evSupp.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+
+        salesDB.stores = Object.entries(rawStores).map(([slug, node]) => {
+          const info = node?.info || {};
+          return {
+            ...info,
+            slug,
+            productsCount: node?.products ? Object.keys(node.products).length : 0,
+            ordersCount: node?.orders ? Object.keys(node.orders).length : 0
+          };
+        }).sort((a, b) => (b.trialStart || 0) - (a.trialStart || 0));
+        salesDB.partners = toList(rawPartners);
+
+        revalueDB.items = toList(rv.items).reverse();
+        revalueDB.users = toList(rv.users).reverse();
+
+        const gmRoot = mgr.grootManagerData || mgr || {};
+        const rawMgrList = toList(gmRoot.records || gmRoot.entries);
+        managerDB.profiles = gmRoot.profiles || {};
+        managerDB.entries = rawMgrList.sort((a, b) => Number(b.id || b.ts || 0) - Number(a.id || a.ts || 0));
+
+        livePanels.consultantClients = toList(cfg.clients || cfg.users).length;
+        livePanels.consultantLeads = toList(cfg.feedbacks || cfg.leads).length;
+        const cfgServices = toList(cfg.services || cfg.products);
+        livePanels.storeServices = cfgServices.length;
+        livePanels.consultantQueries = logs.filter(l => l.type === "chat_text" || l.type === "chat_voice" || l.query).length;
+
+        livePanels.storeTenants = salesDB.stores.length;
+        livePanels.storeLeaders = salesDB.partners.filter(p => p.isLeader).length;
+        livePanels.storePartners = salesDB.partners.filter(p => !p.isLeader).length;
+        livePanels.storeSalesTeam = salesDB.stores.length;
+
+        if (cfgServices.length > 0) {
+          serviceOptions = ["EV Showroom Panel", ...cfgServices.map(s => s.title || s.name).filter(Boolean)];
+        }
+        const vsSel = document.getElementById("vsService");
+        if (vsSel) {
+          vsSel.innerHTML = serviceOptions.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") + `<option value="General / Other">General / Other</option>`;
+        }
+
+        nexaDB.leads = toList(nx.leads).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        nexaDB.finance = toList(nx.finance).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        nexaDB.tasks = toList(nx.tasks).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        nexaDB.issues = toList(nx.issues).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        nexaDB.strategy = toList(nx.strategy).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        nexaDB.visits = toList(nx.visits).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        nexaDB.contacts = toList(nx.contacts).sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+
+        const savedIns = toList(nx.instructions);
+        if (savedIns.length > 0) {
+          nexaDB.instructions = savedIns;
+        } else {
+          nexaDB.instructions = [
+            { id: "ins_1", title: "कोर पहचान व कार्यशैली", body: "मैं आनंद्द कौल हूँ (Groot Media Agency, हनुमानगढ़)। हमेशा सीधा, प्रैक्टिकल और बिना घुमाए साफ़ हिंदी में जवाब दो।", active: true },
+            { id: "ins_2", title: "EV Panel & Groot Sales Master नियम", body: "तुम EV Showroom Panel (ev.grootmedia.in) और Groot Sales (sales.grootmedia.in) की मास्टर एडमिन हो। सभी लीड्स, ऑफ़र, थीम और सपोर्ट रिप्लाई तुरंत संभालो।", active: true }
+          ];
+          await fetch(`${NEXA_NODE}/instructions.json`, { method: "PUT", body: JSON.stringify(nexaDB.instructions) });
+        }
+
+        rollingSummary = typeof nx.rollingSummary === "string" ? nx.rollingSummary : "";
+        document.getElementById("rollingSummaryView").textContent = rollingSummary || "अभी कोई पुरानी समरी नहीं है।";
+
+        const fnDateEl = document.getElementById("fnDate");
+        if (fnDateEl && !fnDateEl.value) fnDateEl.value = getTodayISODate();
+        const econMonthEl = document.getElementById("econMonthFilter");
+        if (econMonthEl && !econMonthEl.value) econMonthEl.value = getTodayISODate().slice(0, 7);
+
+        renderAllViews();
+        runSystemAudit(false);
+
+        if (!initialBriefingDone) {
+          initialBriefingDone = true;
+          runNexaTaskBriefing(nexaDB.tasks);
+        }
+
+        if (notify) showToast("सभी पैनल, Business Economics व Google Bridge सिंक हो गए ✓");
+      } catch (err) {
+        console.error("Sync failed:", err);
+      }
+    }
+
+    function renderEVPanelSection() {
+      const statsBox = document.getElementById("evSummaryStats");
+      const listBox = document.getElementById("nexaEVDetailsList");
+      if (!statsBox || !listBox) return;
+
+      const totalLeads = evDB.dealers.reduce((s, d) => s + d.leadsCount, 0);
+      statsBox.innerHTML = `
+        ⚡ <strong>EV डीलर्स:</strong> ${evDB.dealers.length} &nbsp;|&nbsp;
+        🏍️ <strong>Test Ride / Leads:</strong> ${totalLeads} &nbsp;|&nbsp;
+        📩 <strong>Support/Ads Requests:</strong> ${evDB.supportRequests.length}
+      `;
+
+      let html = "";
+      if (evDB.supportRequests.length > 0) {
+        html += `<div style="font-size:11.5px; font-weight:800; color:var(--gold); margin-bottom:4px;">📩 डीलर की मार्केटिंग व सपोर्ट रिक्वेस्ट:</div>`;
+        html += evDB.supportRequests.slice(0, 4).map(r => `
+          <div class="row-item" style="flex-direction:column; gap:4px; border-color:rgba(245,158,11,0.4);">
+            <div style="display:flex; justify-content:space-between; width:100%;">
+              <strong>${esc(r.businessName)} (${esc(r.dealerId)})</strong>
+              <span class="pill warm">Support / Ads</span>
+            </div>
+            <div style="font-size:12px; color:var(--text);">"${esc(r.msg)}"</div>
+          </div>
+        `).join("");
+      }
+
+      if (evDB.dealers.length > 0) {
+        html += `<div style="font-size:11.5px; font-weight:800; color:var(--cyan); margin:6px 0 4px;">🏪 लाइव EV डीलर व ताज़ा लीड्स:</div>`;
+        html += evDB.dealers.map(d => {
+          const recentLeadsHtml = d.leads.slice(0, 4).map(l => {
+            const waNum = normalizeIndianPhone(l.customerPhone);
+            return `<div style="font-size:11.5px; padding:5px 8px; background:var(--input-bg); border-radius:8px; margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+              <span>• <strong>${esc(l.customerName)}</strong> (${esc(l.customerPhone)}) — ${esc(l.scootyModel || "Any")} [${esc(l.category)}]</span>
+              ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" style="color:#25D366; font-weight:800; text-decoration:none;">WA ↗</a>` : ""}
+            </div>`;
+          }).join("");
+
+          return `<div class="row-item" style="flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+              <strong>${esc(d.businessName)} <span style="color:var(--cyan); font-size:11px;">(${esc(d.dealerId)})</span></strong>
+              <span class="pill green">${d.leadsCount} Leads • PIN: ${esc(d.pin)}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted);">🎨 Theme: <strong>${esc(d.themePreset)}</strong> • 🏷️ Offer: ${esc(d.offerText)}</div>
+            ${recentLeadsHtml}
+          </div>`;
+        }).join("");
+      } else {
+        html += `<p style="color:var(--muted); font-size:12.5px;">अभी कोई EV डीलर पब्लिश नहीं हुआ है।</p>`;
+      }
+
+      listBox.innerHTML = html;
+    }
+
+    function renderSalesStoresList() {
+      const box = document.getElementById("nexaSalesStoresList");
+      const statsBox = document.getElementById("salesSummaryStats");
+      if (!box || !statsBox) return;
+
+      const now = Date.now();
+      const paidStores = salesDB.stores.filter(s => s.isPaid);
+      const gross = paidStores.reduce((sum, s) => sum + Number(s.planPrice || 8500), 0);
+      statsBox.innerHTML = `
+        🏪 <strong>कुल स्टोर्स:</strong> ${salesDB.stores.length} &nbsp;|&nbsp;
+        💰 <strong>Paid Pro:</strong> ${paidStores.length} &nbsp;|&nbsp;
+        📈 <strong>कुल सेल्स:</strong> ₹${gross.toLocaleString("en-IN")}
+      `;
+
+      if (!salesDB.stores.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:12.5px;">अभी कोई स्टोर नहीं बना है।</p>`;
+        return;
+      }
+
+      box.innerHTML = salesDB.stores.map(s => {
+        const daysLeft = Math.max(0, Math.ceil(((Number(s.expiryTime || 0)) - now) / (1000 * 60 * 60 * 24)));
+        const price = Number(s.planPrice || 8500);
+        const waNum = normalizeIndianPhone(s.phone);
+        const statusPill = s.isPaid
+          ? `<span class="pill green">Paid ₹${price}</span>`
+          : (s.isActive === false ? `<span class="pill red">Suspended</span>` : `<span class="pill warm">Trial ${daysLeft}/${s.trialDays || 7}d • ₹${price}</span>`);
+
+        return `<div class="row-item" style="flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; width:100%; align-items:center; gap:6px;">
+            <div>
+              <strong>${esc(s.businessName || s.slug)}</strong>
+              <span style="font-size:11px; color:var(--cyan);"> (${esc(s.slug)})</span>
+            </div>
+            ${statusPill}
+          </div>
+          <div style="font-size:11.5px; color:var(--muted);">
+            👤 ${esc(s.ownerName || "Owner")} • 📞 ${esc(s.phone || "-")} • 🔑 PIN: <strong style="color:var(--gold-text);">${esc(s.adminPin || "2233")}</strong>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:2px;">
+            <a href="https://sales.grootmedia.in/?store=${esc(s.slug)}" target="_blank" class="btn btn-soft btn-sm">🏪 Store</a>
+            <a href="https://sales.grootmedia.in/admin.html?store=${esc(s.slug)}" target="_blank" class="btn btn-soft btn-sm">⚙️ Admin</a>
+            <button type="button" class="btn btn-soft btn-sm" onclick="nexaQuickChangePin('${esc(s.slug)}', '${esc(s.adminPin || "2233")}')">🔑 PIN</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="nexaQuickSetTrial('${esc(s.slug)}', ${s.trialDays || 7}, ${price})">⏳ Trial/₹</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="nexaQuickToggleStore('${esc(s.slug)}', ${s.isActive !== false})">${s.isActive !== false ? "⏸" : "▶"}</button>
+            ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" class="btn btn-wa btn-sm">WA</a>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderContactsList() {
+      const box = document.getElementById("contactsList");
+      const pill = document.getElementById("contactsTotalPill");
+      if (!box) return;
+      if (pill) pill.textContent = `${(nexaDB.contacts || []).length} सेव्ड`;
+      const q = String(document.getElementById("ctSearch")?.value || "").toLowerCase().trim();
+      const filtered = (nexaDB.contacts || []).filter(c =>
+        !q || String(c.name || "").toLowerCase().includes(q) || String(c.phone || "").includes(q)
+      );
+      if (!filtered.length) {
+        box.innerHTML = `<p style="color:var(--muted);font-size:12px;">कोई कॉन्टैक्ट नहीं मिला।</p>`;
+        return;
+      }
+      box.innerHTML = filtered.map(c => {
+        const waNum = normalizeIndianPhone(c.phone);
+        return `<div class="ct-compact-row">
+          <div class="ct-compact-info">
+            <span class="ct-compact-name" title="${esc(c.name)}">${esc(c.name)}</span>
+            <span class="ct-compact-num">${esc(c.phone)}</span>
+          </div>
+          <div class="ct-compact-actions">
+            ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="btn btn-wa btn-sm" style="padding:4px 8px; font-size:11px;" onclick="playSfx('click')">WA ↗</a>` : ""}
+            <button type="button" class="btn btn-danger btn-sm" style="padding:4px 7px; font-size:11px;" onclick="playSfx('click'); deleteNexaItem('contacts','${c.id}')">✕</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // OPTIMIZED BUSINESS ECONOMICS BOARD (CLEAN MOBILE LAYOUT, NO OPACITY FADING)
+    function renderBusinessEconomicsBoard() {
+      const selectedMonth = document.getElementById("econMonthFilter")?.value || getTodayISODate().slice(0, 7);
+      const filterType = document.getElementById("fnFilterType")?.value || "all";
+      const econ = computeBusinessEconomics(selectedMonth);
+
+      document.getElementById("econSalesVal").textContent = `₹${econ.sales.toLocaleString("en-IN")}`;
+      document.getElementById("econSalesSub").textContent = `${econ.salesCount} आवक एंट्रीज़ (${selectedMonth})`;
+      document.getElementById("econFixedVal").textContent = `₹${econ.fixed.toLocaleString("en-IN")}`;
+      document.getElementById("econFixedPaidSub").textContent = `दे दिया: ₹${econ.fixedPaid.toLocaleString("en-IN")} | बाकी: ₹${econ.fixedPending.toLocaleString("en-IN")}`;
+      document.getElementById("econVarVal").textContent = `₹${econ.variable.toLocaleString("en-IN")}`;
+      document.getElementById("econVarPaidSub").textContent = `दे दिया: ₹${econ.varPaid.toLocaleString("en-IN")} | बाकी: ₹${econ.varPending.toLocaleString("en-IN")}`;
+      document.getElementById("econNetVal").textContent = `₹${econ.netProfit.toLocaleString("en-IN")}`;
+      document.getElementById("econNetVal").style.color = econ.netProfit >= 0 ? "var(--success)" : "var(--danger)";
+      document.getElementById("econBreakEvenSub").textContent = econ.fixed === 0
+        ? "Fixed खर्च जोड़ें"
+        : (econ.breakEvenGap === 0 ? "✅ Break-Even पूरा" : `Break-Even: ₹${econ.breakEvenGap.toLocaleString("en-IN")} बाकी`);
+      document.getElementById("econCreditVal").textContent = `₹${econ.receivable.toLocaleString("en-IN")}`;
+      document.getElementById("econPayableSub").textContent = `देना बाकी: ₹${econ.payable.toLocaleString("en-IN")}`;
+
+      const listBox = document.getElementById("financeList");
+      const items = (nexaDB.finance || []).map(normalizeFinanceRow).filter(f => {
+        const entryDate = String(f.date || "").slice(0, 10);
+        const isCredit = f.econType === "receivable" || f.econType === "payable";
+        const monthOk = isCredit || !selectedMonth || !entryDate || entryDate.startsWith(selectedMonth);
+        if (!monthOk) return false;
+        if (filterType === "all") return true;
+        if (filterType === "pending_bills") return !f.settled && f.remainingAmt > 0 && f.econType !== "sales";
+        if (filterType === "settled_history") return f.settled && f.econType !== "sales";
+        return f.econType === filterType;
+      });
+
+      if (!items.length) {
+        listBox.innerHTML = `<p style="color:var(--muted);font-size:12.5px;">इस फ़िल्टर में कोई एंट्री नहीं है।</p>`;
+        return;
+      }
+
+      listBox.innerHTML = items.map(f => {
+        const isExpenseOrCredit = f.econType !== "sales";
+        const typeBadge = f.econType === "sales"
+          ? `<span class="pill green">+Sales ₹${f.amt}</span>`
+          : f.econType === "fixed"
+          ? `<span class="pill red">Fixed ₹${f.amt}</span>`
+          : f.econType === "variable"
+          ? `<span class="pill warm">Var ₹${f.amt}</span>`
+          : f.econType === "receivable"
+          ? `<span class="pill cold">⏳ लेना ₹${f.amt}</span>`
+          : `<span class="pill red">📌 देना ₹${f.amt}</span>`;
+
+        const statusBadge = isExpenseOrCredit
+          ? (f.settled
+              ? `<span style="color:var(--success); font-weight:800;">✅ पूरा चुकता (₹${f.amt})</span>`
+              : `<span style="color:var(--gold-text); font-weight:800;">दे दिया: ₹${f.paidAmt}</span><span style="color:var(--danger); font-weight:800;">बाकी: ₹${f.remainingAmt}</span>`)
+          : `<span style="color:var(--success); font-weight:800;">✅ आवक दर्ज</span>`;
+
+        const payBtn = (isExpenseOrCredit && !f.settled)
+          ? `<button type="button" class="btn btn-gold btn-sm" style="padding:5px 10px; font-size:11px;" onclick="recordPartialPayment('${f.id}')">₹ जमा / Paid</button>`
+          : "";
+
+        return `<div class="fin-row-item ${f.settled && isExpenseOrCredit ? 'is-settled' : ''}">
+          <div class="fin-row-top">
+            <div class="fin-row-title">${esc(f.title || f.name || "एंट्री")}</div>
+            ${typeBadge}
+          </div>
+          <div class="fin-row-meta">
+            <span>📅 ${esc(f.date || f.time || "-")}</span>
+            ${f.project ? `<span class="pill">${esc(f.project)}</span>` : ""}
+            ${f.name ? `<span>👤 ${esc(f.name)}</span>` : ""}
+            ${statusBadge}
+          </div>
+          <div class="fin-row-actions">
+            <div>${payBtn}</div>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:4px 9px; font-size:11px;" onclick="playSfx('click'); deleteNexaItem('finance','${f.id}')">✕ हटाएं</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAllViews() {
+      const paidStoresCnt = salesDB.stores.filter(s => s.isPaid).length;
+      const totalEvLeads = evDB.dealers.reduce((s, d) => s + d.leadsCount, 0);
+      document.getElementById("kpiTotalClients").textContent = salesDB.stores.length + livePanels.consultantClients + totalEvLeads;
+      document.getElementById("kpiPanelSub").textContent = `EV Leads: ${totalEvLeads} | Stores: ${salesDB.stores.length} | AI: ${livePanels.consultantClients}`;
+
+      const hot = nexaDB.leads.filter(l => l.temp === "Hot").length;
+      const warm = nexaDB.leads.filter(l => l.temp === "Warm").length;
+      const cold = nexaDB.leads.filter(l => l.temp === "Cold").length;
+      document.getElementById("kpiLeadsCount").textContent = nexaDB.leads.length;
+      document.getElementById("kpiLeadsTemp").textContent = `Hot: ${hot} | Warm: ${warm} | Cold: ${cold}`;
+
+      const econ = computeBusinessEconomics();
+      document.getElementById("kpiNetBalance").textContent = `₹${econ.netProfit.toLocaleString("en-IN")}`;
+      document.getElementById("kpiFinanceSub").textContent = `Sales: ₹${econ.sales} | खर्च: ₹${econ.fixed + econ.variable}`;
+
+      const pTasks = nexaDB.tasks.filter(t => !t.done).length;
+      const oIssues = nexaDB.issues.filter(i => i.status !== "Resolved").length;
+      document.getElementById("kpiActionCount").textContent = pTasks + oIssues;
+      document.getElementById("kpiActionSub").textContent = `Tasks: ${pTasks} | Issues: ${oIssues}`;
+
+      document.getElementById("panelEVInfo").innerHTML = `• डीलरशिप्स: <strong>${evDB.dealers.length}</strong><br>• टेस्ट राइड लीड्स: <strong>${totalEvLeads}</strong><br>• सपोर्ट रिक्वेस्ट: <strong>${evDB.supportRequests.length}</strong>`;
+      document.getElementById("panelConsultantInfo").innerHTML = `• क्लाइंट्स: <strong>${livePanels.consultantClients}</strong><br>• AI सवाल: <strong>${livePanels.consultantQueries}</strong><br>• पूछताछ: <strong>${livePanels.consultantLeads}</strong>`;
+      document.getElementById("panelStoreInfo").innerHTML = `• लाइव स्टोर्स: <strong>${salesDB.stores.length}</strong><br>• Paid Pro: <strong>${paidStoresCnt}</strong><br>• टीम: <strong>${livePanels.storeLeaders + livePanels.storePartners}</strong>`;
+      document.getElementById("panelAgencyInfo").innerHTML = `• पाइपलाइन लीड्स: <strong>${nexaDB.leads.length}</strong><br>• फील्ड विज़िट्स: <strong>${nexaDB.visits.length}</strong><br>• Revalue स्टॉक: <strong>${revalueDB.items.length}</strong>`;
+
+      document.getElementById("stLeadersCount").textContent = livePanels.storeLeaders;
+      document.getElementById("stPartnersCount").textContent = livePanels.storePartners;
+      document.getElementById("stSalesTeamCount").textContent = salesDB.stores.length;
+
+      renderEVPanelSection();
+      renderSalesStoresList();
+      renderBusinessEconomicsBoard();
+
+      const rvAvail = revalueDB.items.filter(x => x.status !== "sold").length;
+      const rvSold = revalueDB.items.filter(x => x.status === "sold").length;
+      document.getElementById("revalueSummaryStats").innerHTML = `
+        🏪 <strong>उपलब्ध स्टॉक:</strong> ${rvAvail} आइटम &nbsp;|&nbsp; ✅ <strong>बिक चुके (Sold):</strong> ${rvSold} &nbsp;|&nbsp; 👥 <strong>रजिस्टर्ड यूज़र्स:</strong> ${revalueDB.users.length}
+      `;
+      document.getElementById("revalueItemsList").innerHTML = revalueDB.items.length === 0 ? `<p style="color:var(--muted);font-size:12.5px;">Revalue डेटाबेस में अभी कोई सामान नहीं है।</p>` :
+        revalueDB.items.map(it => {
+          const s = it.sellerPrivate || {};
+          const waNum = normalizeIndianPhone(s.phone);
+          return `<div class="row-item" style="flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; width:100%; align-items:flex-start; gap:8px;">
+              <div>
+                <strong>${esc(it.title)}</strong> <span class="pill">${esc(it.category || "")}</span>
+                <span class="pill ${it.status === 'sold' ? 'red' : 'green'}">${it.status === 'sold' ? 'SOLD' : '₹' + (it.price || 0)}</span>
+              </div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="editRevaluePrice('${it.id}', ${Number(it.price || 0)})">₹ रेट</button>
+                ${it.status !== 'sold' ? `<button type="button" class="btn btn-gold btn-sm" onclick="markRevalueSold('${it.id}')">✓ Sold</button>` : ""}
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteRevalueItem('${it.id}')">✕</button>
+              </div>
+            </div>
+            <div style="font-size:11.5px; color:var(--cyan);">
+              🔒 विक्रेता: <strong>${esc(s.name || "N/A")}</strong> (${esc(s.phone || "No phone")}) • 📍 ${esc(s.area || it.area || "हनुमानगढ़ सिटी")}
+              ${waNum ? ` • <a href="https://wa.me/${waNum}" target="_blank" style="color:#25D366;font-weight:700;text-decoration:none;">WhatsApp ↗</a>` : ""}
+            </div>
+          </div>`;
+        }).join("");
+
+      document.getElementById("revalueUsersList").innerHTML = revalueDB.users.length === 0 ? `<p style="color:var(--muted);font-size:12px;">कोई रजिस्टर्ड यूज़र नहीं है।</p>` :
+        revalueDB.users.map(u => {
+          const waNum = normalizeIndianPhone(u.phone);
+          return `<div class="row-item">
+            <div>
+              <strong>${esc(u.name)}</strong> <span class="pill">${esc(u.role || "User")}</span>
+              <div style="font-size:11.5px;color:var(--muted);">📞 ${esc(u.phone)} • 📍 ${esc(u.area || "हनुमानगढ़ सिटी")}</div>
+            </div>
+            ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" class="btn btn-wa btn-sm">WA ↗</a>` : ""}
+          </div>`;
+        }).join("");
+
+      const mTot = computeManagerTotals();
+      const userBreakdown = Object.entries(mTot.byUser).map(([u, v]) => `<strong>${esc(u)}:</strong> ₹${v}`).join(" | ") || "कोई डेटा नहीं";
+      document.getElementById("managerSummaryStats").innerHTML = `
+        🥛 <strong>दूध:</strong> ₹${mTot.milk} &nbsp;|&nbsp; 💧 <strong>पानी:</strong> ₹${mTot.water} &nbsp;|&nbsp; ⚡ <strong>बिजली:</strong> ₹${mTot.elec} &nbsp;|&nbsp; 🏠 <strong>रेंट:</strong> ₹${mTot.rent}<br>
+        ✅ <strong>पेमेंट जमा:</strong> ₹${mTot.paid} &nbsp;|&nbsp; 👥 <strong>यूज़र हिसाब:</strong> ${userBreakdown}
+      `;
+      document.getElementById("managerList").innerHTML = managerDB.entries.length === 0 ? `<p style="color:var(--muted);font-size:12.5px;">Groot Manager में कोई एंट्री नहीं है।</p>` :
+        managerDB.entries.slice(0, 30).map(e => `<div class="row-item"><div><strong>${esc((e.cat || e.category || "Entry").toUpperCase())}</strong> <span class="pill">${esc(e.updatedBy || e.user || "Anand Kaul")}</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${esc(e.note || e.title || "")} • ${esc(e.date || e.time || "")}</div></div><span class="pill green">₹${e.amount || 0}</span></div>`).join("");
+
+      renderContactsList();
+
+      document.getElementById("visitsList").innerHTML = nexaDB.visits.length === 0 ? `<p style="color:var(--muted);font-size:12.5px;">कोई क्लाइंट विज़िट दर्ज नहीं है।</p>` :
+        nexaDB.visits.map(v => `<div class="row-item"><div><strong>${esc(v.name)}</strong> <span class="pill">${esc(v.service)}</span><div style="font-size:11.5px;color:var(--cyan);margin-top:2px;">📞 ${esc(v.phone)} • 📍 ${esc(v.address)}</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(v.notes)}</div>${v.followup ? `<div style="font-size:11px;color:var(--gold);margin-top:3px;">⏰ फॉलो-अप: ${esc(v.followup.replace("T", " "))}</div>` : ""}</div><button type="button" class="btn btn-danger btn-sm" onclick="playSfx('click'); deleteNexaItem('visits','${v.id}')">✕</button></div>`).join("");
+
+      document.getElementById("leadsList").innerHTML = nexaDB.leads.length === 0 ? `<p style="color:var(--muted);font-size:12.5px;">कोई लीड नहीं है।</p>` :
+        nexaDB.leads.map(l => `<div class="row-item"><div><strong>${esc(l.name)}</strong> <span class="pill ${l.temp === 'Hot' ? 'red' : (l.temp === 'Warm' ? 'warm' : 'cold')}">${esc(l.temp)}</span><div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(l.detail)}</div></div><button type="button" class="btn btn-danger btn-sm" onclick="playSfx('click'); deleteNexaItem('leads','${l.id}')">✕</button></div>`).join("");
+
+      document.getElementById("opsTasksList").innerHTML = nexaDB.tasks.length === 0 ? `<p style="color:var(--muted);font-size:12.5px;">कोई टास्क नहीं है।</p>` :
+        nexaDB.tasks.map(t => `<div class="row-item" style="opacity:${t.done ? '0.6' : '1'}"><div><strong style="text-decoration:${t.done ? 'line-through' : 'none'}">${esc(t.title)}</strong>${t.dueAt ? `<div style="font-size:11px;color:var(--gold);margin-top:2px;">⏰ ${esc(t.dueAt.replace("T", " "))} ${t.alerted ? "(अलर्ट भेजा गया)" : ""}</div>` : ""}</div><div style="display:flex;gap:5px;"><button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); toggleNexaTask('${t.id}', ${!t.done})">${t.done ? '↺' : '✓'}</button><button type="button" class="btn btn-danger btn-sm" onclick="playSfx('click'); deleteNexaItem('tasks','${t.id}')">✕</button></div></div>`).join("");
+
+      document.getElementById("opsIssuesList").innerHTML = nexaDB.issues.length === 0 ? `<p style="color:var(--muted);font-size:12.5px;">कोई इश्यू नहीं है।</p>` :
+        nexaDB.issues.map(i => `<div class="row-item"><div><strong>[${esc(i.project)}] ${esc(i.title)}</strong><div style="font-size:11px;color:var(--muted);">${esc(i.status)}</div></div><div style="display:flex;gap:5px;"><button type="button" class="btn btn-soft btn-sm" onclick="playSfx('click'); resolveNexaIssue('${i.id}')">✓ हल</button><button type="button" class="btn btn-danger btn-sm" onclick="playSfx('click'); deleteNexaItem('issues','${i.id}')">✕</button></div></div>`).join("");
+
+      document.getElementById("strategyList").innerHTML = nexaDB.strategy.length === 0 ? `<p style="color:var(--muted);font-size:12.5px;">कोई स्ट्रैटेजी सेव नहीं है।</p>` :
+        nexaDB.strategy.map(s => `<div class="row-item"><div><strong>${esc(s.title)}</strong><div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(s.detail)}</div></div><button type="button" class="btn btn-danger btn-sm" onclick="playSfx('click'); deleteNexaItem('strategy','${s.id}')">✕</button></div>`).join("");
+
+      document.getElementById("instructionsList").innerHTML = nexaDB.instructions.map((ins, idx) => `
+        <div class="row-item" style="flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+            <strong style="color:var(--gold-text);">${esc(ins.title)}</strong>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label style="font-size:11px; cursor:pointer;"><input type="checkbox" ${ins.active !== false ? "checked" : ""} onchange="nexaDB.instructions[${idx}].active = this.checked" /> सक्रिय</label>
+              <button type="button" class="btn btn-danger btn-sm" onclick="playSfx('click'); deleteInstructionBox('${ins.id}')">✕</button>
+            </div>
+          </div>
+          <textarea class="textarea" rows="2" onchange="nexaDB.instructions[${idx}].body = this.value">${esc(ins.body)}</textarea>
+        </div>
+      `).join("");
+    }
+
+    // EV SHOWROOM MASTER CONTROLS
+    document.getElementById("nexaEVControlForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      const dealerId = document.getElementById("nxEvDealerId").value.trim() || "default_ev_dealer";
+      const themePreset = document.getElementById("nxEvTheme").value;
+      const offerText = document.getElementById("nxEvOffer").value.trim();
+      const supportReply = document.getElementById("nxEvSupportReply").value.trim();
+
+      if (themePreset) {
+        await fetch(PROXY_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "ev_panel_sync", op: "ev_apply_theme", dealerId, themePreset })
+        });
+      }
+      if (offerText) {
+        await fetch(PROXY_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "ev_panel_sync", op: "ev_update_offer", dealerId, offerText })
+        });
+      }
+      if (supportReply) {
+        await fetch(PROXY_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "ev_panel_sync", op: "ev_reply_support", dealerId, detail: supportReply })
+        });
+      }
+
+      document.getElementById("nxEvOffer").value = "";
+      document.getElementById("nxEvSupportReply").value = "";
+      syncAllPanels(true);
+    });
+
+    // GROOT SALES MASTER BOSS DIRECT CONTROLS
+    document.getElementById("nexaCreateSalesStoreForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "groot_sales_sync",
+          op: "sales_create_store",
+          businessName: document.getElementById("nxStoreBizName").value.trim(),
+          name: document.getElementById("nxStoreOwner").value.trim(),
+          phone: document.getElementById("nxStorePhone").value.trim(),
+          adminPin: document.getElementById("nxStorePin").value.trim() || "2233",
+          trialDays: Number(document.getElementById("nxStoreTrialDays").value) || 7,
+          planPrice: Number(document.getElementById("nxStorePrice").value) || 8500,
+          address: document.getElementById("nxStoreAddress").value.trim() || "Hanumangarh Junction"
+        })
+      });
+      e.target.reset();
+      document.getElementById("nxStorePin").value = "2233";
+      document.getElementById("nxStorePrice").value = "8500";
+      syncAllPanels(true);
+    });
+
+    async function nexaQuickChangePin(slug, currentPin) {
+      playSfx('click');
+      const newPin = prompt(`"${slug}" का नया 4-अंकीय Admin PIN डालें:`, currentPin);
+      if (!newPin || newPin.replace(/\D/g, '').length < 4) return;
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "groot_sales_sync", op: "sales_change_pin", slug, adminPin: newPin })
+      });
+      playSfx('success'); syncAllPanels(true);
+    }
+
+    async function nexaQuickSetTrial(slug, currentDays, currentPrice) {
+      playSfx('click');
+      const d = prompt(`"${slug}" के लिए ट्रायल दिन (3, 7, 10, 15, 30) डालें:`, String(currentDays));
+      if (d === null) return;
+      const p = prompt(`लॉक / अपग्रेड प्राइस (₹) डालें:`, String(currentPrice));
+      if (p === null) return;
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "groot_sales_sync", op: "sales_set_trial", slug, trialDays: Number(d) || 7, planPrice: Number(p) || 8500 })
+      });
+      playSfx('success'); syncAllPanels(true);
+    }
+
+    async function nexaQuickToggleStore(slug, isCurrentlyActive) {
+      playSfx('click');
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "groot_sales_sync", op: isCurrentlyActive ? "sales_suspend" : "sales_activate", slug })
+      });
+      syncAllPanels(true);
+    }
+
+    // REVALUE MANUAL CONTROLS
+    document.getElementById("revalueAddForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "revalue_sync",
+          op: "revalue_create",
+          title: document.getElementById("rvTitle").value.trim(),
+          category: document.getElementById("rvCategory").value,
+          amount: Number(document.getElementById("rvPrice").value),
+          mrp: Number(document.getElementById("rvMrp").value) || 0,
+          name: document.getElementById("rvSellerName").value.trim(),
+          phone: document.getElementById("rvSellerPhone").value.trim(),
+          address: document.getElementById("rvArea").value.trim() || "हनुमानगढ़ सिटी",
+          detail: document.getElementById("rvDesc").value.trim()
+        })
+      });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    async function editRevaluePrice(fbKey, currentPrice) {
+      playSfx('click');
+      const val = prompt("नया बिक्री रेट (₹) दर्ज करें:", currentPrice);
+      if (!val || isNaN(Number(val))) return;
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revalue_sync", op: "revalue_update", fbKey, amount: Number(val) })
+      });
+      playSfx('success'); syncAllPanels(true);
+    }
+
+    async function markRevalueSold(fbKey) {
+      playSfx('success');
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revalue_sync", op: "revalue_sold", fbKey })
+      });
+      syncAllPanels(true);
+    }
+
+    async function deleteRevalueItem(fbKey) {
+      playSfx('click');
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revalue_sync", op: "revalue_delete", fbKey })
+      });
+      syncAllPanels(true);
+    }
+
+    // BULK PHONEBOOK & VCF IMPORT
+    async function pickPhoneContacts() {
+      playSfx('click');
+      if (!("contacts" in navigator && "ContactsManager" in window)) {
+        showToast("फ़ोनबुक सेलेक्ट केवल Android Chrome पर चलता है — पूरी .VCF फ़ाइल चुनें");
+        return;
+      }
+      try {
+        const picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+        if (!picked || !picked.length) return;
+        const existingPhones = new Set((nexaDB.contacts || []).map(c => normalizeIndianPhone(c.phone)));
+        const bulkPayload = {};
+        let added = 0;
+
+        picked.forEach((item, idx) => {
+          const name = (item.name && item.name[0]) || "Contact";
+          const phone = (item.tel && item.tel[0]) || "";
+          const norm = normalizeIndianPhone(phone);
+          if (norm && !existingPhones.has(norm)) {
+            existingPhones.add(norm);
+            bulkPayload[`ct_${Date.now()}_${idx}`] = { name, phone, note: "Phone", ts: Date.now() };
+            added++;
+          }
+        });
+
+        if (added > 0) {
+          await fetch(`${NEXA_NODE}/contacts.json`, { method: "PATCH", body: JSON.stringify(bulkPayload) });
+          playSfx('success');
+          showToast(`${added} नए कॉन्टैक्ट्स एक साथ इम्पोर्ट हो गए ✓`);
+          syncAllPanels(false);
+        } else {
+          showToast("सभी चुने गए नंबर पहले से सेव हैं");
+        }
+      } catch {}
+    }
+
+    async function importVcfFile(inputEl) {
+      const file = inputEl.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const cards = text.split(/BEGIN:VCARD/i).slice(1);
+      const existingPhones = new Set((nexaDB.contacts || []).map(c => normalizeIndianPhone(c.phone)));
+      const bulkPayload = {};
+      let added = 0;
+
+      cards.forEach((card, idx) => {
+        const fnMatch = card.match(/FN[^:]*:(.+)/i);
+        const telMatch = card.match(/TEL[^:]*:(.+)/i);
+        if (fnMatch && telMatch) {
+          const name = fnMatch[1].trim();
+          const phone = telMatch[1].trim();
+          const norm = normalizeIndianPhone(phone);
+          if (name && norm && !existingPhones.has(norm)) {
+            existingPhones.add(norm);
+            bulkPayload[`vcf_${Date.now()}_${idx}`] = { name, phone, note: "VCF", ts: Date.now() };
+            added++;
+          }
+        }
+      });
+
+      inputEl.value = "";
+      if (added > 0) {
+        await fetch(`${NEXA_NODE}/contacts.json`, { method: "PATCH", body: JSON.stringify(bulkPayload) });
+        playSfx('success');
+        showToast(`${added} कॉन्टैक्ट्स एक साथ इम्पोर्ट हो गए ✓`);
+        syncAllPanels(false);
+      } else {
+        showToast("कोई नया कॉन्टैक्ट नहीं मिला");
+      }
+    }
+
+    // MANUAL FORM SUBMISSIONS & STRICT DUPLICATE GUARD
+    document.getElementById("managerEntryForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      const rawCat = document.getElementById("mgCategory").value.toLowerCase();
+      const catSlug = rawCat === "electricity" ? "light" : rawCat;
+      await fetch(PROXY_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "groot_manager",
+          method: "POST",
+          payload: { id: Date.now(), cat: catSlug, amount: Number(document.getElementById("mgAmount").value), updatedBy: document.getElementById("mgUser").value, note: document.getElementById("mgNote").value.trim(), subNote: "", type: "bill", date: getTodayISODate() }
+        })
+      });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      await fetch(`${NEXA_NODE}/contacts.json`, {
+        method: "POST",
+        body: JSON.stringify({ name: document.getElementById("ctName").value.trim(), phone: document.getElementById("ctPhone").value.trim(), note: document.getElementById("ctNote").value.trim(), ts: Date.now() })
+      });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    document.getElementById("visitForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      await fetch(`${NEXA_NODE}/visits.json`, {
+        method: "POST",
+        body: JSON.stringify({ name: document.getElementById("vsName").value.trim(), phone: document.getElementById("vsPhone").value.trim(), address: document.getElementById("vsAddress").value.trim(), service: document.getElementById("vsService").value, followup: document.getElementById("vsFollowup").value, notes: document.getElementById("vsNotes").value.trim(), time: new Date().toLocaleDateString("hi-IN"), ts: Date.now() })
+      });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    document.getElementById("leadForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      await fetch(`${NEXA_NODE}/leads.json`, { method: "POST", body: JSON.stringify({ name: document.getElementById("ldName").value.trim(), temp: document.getElementById("ldTemp").value, project: document.getElementById("ldProject").value, detail: document.getElementById("ldDetail").value.trim(), time: new Date().toLocaleDateString("hi-IN"), ts: Date.now() }) });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    document.getElementById("financeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const econType = document.getElementById("fnEconType").value;
+      const flow = econType === "sales" ? "income" : (econType === "receivable" ? "credit_in" : (econType === "payable" ? "credit_out" : "expense"));
+      const entryDate = document.getElementById("fnDate").value || getTodayISODate();
+      const totalAmt = Number(document.getElementById("fnAmount").value) || 0;
+      const paidAmt = Math.min(totalAmt, Math.max(0, Number(document.getElementById("fnPaidAmount").value || 0)));
+      const titleClean = document.getElementById("fnTitle").value.trim();
+      const entryMonth = String(entryDate).slice(0, 7);
+      const normTitle = normFinanceTitle(titleClean);
+
+      const dupExisting = (nexaDB.finance || []).find(f => {
+        const fNorm = normalizeFinanceRow(f);
+        const fDate = String(f.date || "").slice(0, 10);
+        const sameRange = (econType === "fixed" || econType === "variable") ? fDate.startsWith(entryMonth) : fDate === entryDate;
+        return sameRange && fNorm.econType === econType && normFinanceTitle(f.title) === normTitle && (econType === "fixed" || fNorm.amt === totalAmt);
+      });
+
+      if (dupExisting) {
+        if (!confirm(`⚠️ "${titleClean}" (${entryDate}) पहले से दर्ज है!\nक्या आप वाकई फिर भी एक नई डुप्लीकेट एंट्री जोड़ना चाहते हैं?`)) return;
+      }
+
+      playSfx('success');
+      const isSettled = paidAmt >= totalAmt && totalAmt > 0;
+      await fetch(`${NEXA_NODE}/finance.json`, {
+        method: "POST",
+        body: JSON.stringify({ flow, econType, amount: totalAmt, paidAmount: paidAmt, date: entryDate, project: document.getElementById("fnProject").value, name: document.getElementById("fnPartyName").value.trim(), title: titleClean, settled: isSettled, status: isSettled ? "settled" : "pending", time: entryDate, ts: Date.now() })
+      });
+      e.target.reset();
+      document.getElementById("fnDate").value = getTodayISODate();
+      syncAllPanels(true);
+    });
+
+    async function recordPartialPayment(id) {
+      playSfx('click');
+      const raw = nexaDB.finance.find(f => f.id === id);
+      if (!raw) return;
+      const f = normalizeFinanceRow(raw);
+      const val = prompt(`"${f.title}" (कुल ₹${f.amt} | पहले दिया: ₹${f.paidAmt} | बाकी: ₹${f.remainingAmt})\nअभी कितनी राशि दे रहे हैं? (पूरा चुकता करने के लिए ${f.remainingAmt} लिखें):`, String(f.remainingAmt));
+      if (val === null || isNaN(Number(val)) || Number(val) <= 0) return;
+      const payNum = Number(val);
+      if (payNum > f.remainingAmt) {
+        showToast(`⚠️ बाकी सिर्फ़ ₹${f.remainingAmt} है — ज़्यादा पेमेंट रोका गया`);
+        return;
+      }
+      const newPaid = Math.min(f.amt, f.paidAmt + payNum);
+      const isSettled = newPaid >= f.amt;
+      await fetch(`${NEXA_NODE}/finance/${id}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ paidAmount: newPaid, settled: isSettled, status: isSettled ? "settled" : "pending", settledDate: isSettled ? getTodayISODate() : "" })
+      });
+      playSfx('success');
+      syncAllPanels(true);
+    }
+
+    async function clearFinanceEntriesPrompt() {
+      playSfx('click');
+      const selectedMonth = document.getElementById("econMonthFilter")?.value || getTodayISODate().slice(0, 7);
+      if (!confirm(`क्या आप वाकई "${selectedMonth}" की सारी पुरानी Finance/Economics एंट्रीज़ डिलीट करके साफ़ करना चाहते हैं?`)) return;
+      const toDel = (nexaDB.finance || []).filter(f => !selectedMonth || !f.date || String(f.date).startsWith(selectedMonth));
+      for (const item of toDel) {
+        await fetch(`${NEXA_NODE}/finance/${item.id}.json`, { method: "DELETE" });
+      }
+      playSfx('success');
+      syncAllPanels(true);
+    }
+
+    document.getElementById("opsTaskForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      enableNexaPhoneNotifications().catch(() => {});
+      await fetch(`${NEXA_NODE}/tasks.json`, {
+        method: "POST",
+        body: JSON.stringify({ title: document.getElementById("opTaskTitle").value.trim(), dueAt: document.getElementById("opTaskDue").value || "", alerted: false, done: false, time: new Date().toLocaleDateString("hi-IN"), ts: Date.now() })
+      });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    document.getElementById("opsIssueForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('alert');
+      const proj = document.getElementById("opIssueProject").value;
+      const title = document.getElementById("opIssueTitle").value.trim();
+      await fetch(`${NEXA_NODE}/issues.json`, { method: "POST", body: JSON.stringify({ project: proj, title, status: "Open", time: new Date().toLocaleDateString("hi-IN"), ts: Date.now() }) });
+      sendNexaPhoneAlert(`🚨 Groot Issue: ${proj}`, title);
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    document.getElementById("strategyForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      await fetch(`${NEXA_NODE}/strategy.json`, { method: "POST", body: JSON.stringify({ title: document.getElementById("stTitle").value.trim(), detail: document.getElementById("stDetail").value.trim(), time: new Date().toLocaleDateString("hi-IN"), ts: Date.now() }) });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    document.getElementById("instructionForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); playSfx('success');
+      await fetch(`${NEXA_NODE}/instructions.json`, {
+        method: "POST",
+        body: JSON.stringify({ title: document.getElementById("insTitle").value.trim(), body: document.getElementById("insBody").value.trim(), active: true })
+      });
+      e.target.reset(); syncAllPanels(true);
+    });
+
+    async function saveAllInstructions() {
+      const payload = {};
+      nexaDB.instructions.forEach((ins, idx) => {
+        const key = ins.id || `ins_${idx}`;
+        payload[key] = { title: ins.title, body: ins.body, active: ins.active !== false };
+      });
+      await fetch(`${NEXA_NODE}/instructions.json`, { method: "PUT", body: JSON.stringify(payload) });
+      showToast("सभी इंस्ट्रक्शन बॉक्सेस सेव हो गए ✓");
+    }
+
+    async function deleteInstructionBox(id) {
+      await fetch(`${NEXA_NODE}/instructions/${id}.json`, { method: "DELETE" });
+      syncAllPanels(true);
+    }
+
+    async function toggleNexaTask(id, done) { await fetch(`${NEXA_NODE}/tasks/${id}.json`, { method: "PATCH", body: JSON.stringify({ done }) }); syncAllPanels(false); }
+    async function resolveNexaIssue(id) { await fetch(`${NEXA_NODE}/issues/${id}.json`, { method: "PATCH", body: JSON.stringify({ status: "Resolved" }) }); syncAllPanels(true); }
+    async function deleteNexaItem(node, id) { await fetch(`${NEXA_NODE}/${node}/${id}.json`, { method: "DELETE" }); syncAllPanels(true); }
+
+    function logQuickIssue(p) {
+      playSfx('click');
+      switchPane("paneCompany");
+      switchSubPane("paneCompany", "subOps");
+      document.getElementById("opIssueProject").value = p;
+      document.getElementById("opIssueTitle").focus();
+    }
+
+    async function runSystemAudit(withSound = true) {
+      if (withSound) playSfx('click');
+      const box = document.getElementById("auditList");
+      const checks = [];
+      try {
+        const r = await fetch(`${FIREBASE_DB_URL}/groot_ai_config/dailyLimit.json?t=${Date.now()}`);
+        checks.push({ title: "Firebase Core DB (groot_nexa)", ok: r.ok, desc: "पैनल्स, Business Economics, कॉन्टैक्ट्स व इंस्ट्रक्शंस सुरक्षित" });
+      } catch (e) { checks.push({ title: "Firebase Core DB", ok: false, desc: e.message || "एरर" }); }
+      try {
+        const g = await fetch(PROXY_WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "google_bridge", op: "task_list" }) });
+        const gj = g.ok ? await g.json() : { ok: false };
+        checks.push({ title: "Google Tasks & Calendar Bridge", ok: Boolean(gj.ok), desc: gj.ok ? `कनेक्टेड (${(gj.items || []).length} पेंडिंग Google Tasks)` : (gj.error || "ब्रिज जांचें") });
+      } catch (e) { checks.push({ title: "Google Tasks & Calendar Bridge", ok: false, desc: e.message || "नेटवर्क एरर" }); }
+      try {
+        const ev = await fetch(`${EV_PANEL_DB_URL}/dealers.json?shallow=true`);
+        checks.push({ title: "EV Showroom DB (ev-panel-a0956)", ok: ev.ok, desc: ev.ok ? `कनेक्टेड (${evDB.dealers.length} लाइव EV डीलर)` : `HTTP ${ev.status} एरर` });
+      } catch (e) { checks.push({ title: "EV Showroom DB", ok: false, desc: e.message || "नेटवर्क एरर" }); }
+      try {
+        const gs = await fetch(`${GROOT_SALES_DB_URL}/groot_sales_stores.json?shallow=true`);
+        checks.push({ title: "Groot Sales Master DB (groot-sales)", ok: gs.ok, desc: gs.ok ? `कनेक्टेड (${salesDB.stores.length} लाइव स्टोर्स)` : `HTTP ${gs.status} एरर` });
+      } catch (e) { checks.push({ title: "Groot Sales DB", ok: false, desc: e.message || "नेटवर्क एरर" }); }
+      try {
+        const rv = await fetch(PROXY_WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "revalue_sync" }) });
+        checks.push({ title: "Revalue Market DB (revalue-dfaad)", ok: rv.ok, desc: rv.ok ? `कनेक्टेड (${revalueDB.items.length} आइटम)` : `HTTP ${rv.status} एरर` });
+      } catch (e) { checks.push({ title: "Revalue Market DB", ok: false, desc: e.message || "नेटवर्क एरर" }); }
+      try {
+        const m = await fetch(PROXY_WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "groot_manager" }) });
+        checks.push({ title: "Groot Manager DB (grootmanager-3c0ca)", ok: m.ok, desc: m.ok ? `कनेक्टेड (${managerDB.entries.length} रिकॉर्ड्स)` : `HTTP ${m.status} एरर` });
+      } catch (e) { checks.push({ title: "Groot Manager DB", ok: false, desc: e.message || "नेटवर्क एरर" }); }
+      box.innerHTML = checks.map(c => `<div class="row-item"><div><strong>${c.title}</strong><div style="font-size:12px;color:var(--muted);">${c.desc}</div></div><span class="pill ${c.ok ? 'green' : 'red'}">${c.ok ? '✓ OK' : '⚠️'}</span></div>`).join("");
+    }
+
+    function exportNexaBackup() {
+      const blob = new Blob([JSON.stringify({ panels: livePanels, ev: evDB, sales: salesDB, nexa: nexaDB, revalue: revalueDB, manager: managerDB, rollingSummary }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `groot-nexa-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    }
+
+    syncAllPanels(false);
+  </script>
+</body>
+</html>
